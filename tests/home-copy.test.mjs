@@ -19,7 +19,7 @@ test("the film, product, Bihar story, guide and note stay in order", () => {
     'id="ritual"',
     'id="faq"',
     "Breath is life. Hari Om Tat Sat.",
-    "A note from <strong>Mackley</strong>"
+    "<strong>Mackley</strong>"
   ];
   let previous = -1;
   for (const text of copy) {
@@ -70,8 +70,16 @@ test("teacher preorders highlight earnings and public contact links reach Mackle
   }
 });
 
-test("the original note precedes the compact passage carousel", () => {
-  assert.ok(home.indexOf('class="reader"') > home.indexOf("A note from <strong>Mackley</strong>"));
+test("the story and signoff share fourteen unique passages", () => {
+  const readers = [...home.matchAll(/<section id="([^"]+)" class="reader"[^>]*>([^]*?)<\/section>/g)];
+  assert.deepEqual(readers.map(match => match[1]), ["story-breath", "breath"]);
+  assert.match(home, /<p id="why">[^]*?<\/p>\s*<section id="story-breath"/);
+  assert.ok(readers[1].index > home.indexOf('class="byline"'));
+  for (const [, , group] of readers) {
+    assert.equal(group.match(/class="voice"/g).length, 7);
+    assert.equal(group.match(/class="reader-tools"/g).length, 1);
+  }
+  assert.equal(new Set([...home.matchAll(/<blockquote>(“.+?”)<\/blockquote>/g)].map(m => m[1])).size, 14);
   assert.equal(home.match(/<figure class="voice">/g).length, 14);
   assert.doesNotMatch(home, /The breath we share|data-preview-buy|Private draft|noindex/);
   for (const voice of home.matchAll(/<figure class="voice">([^]*?)<\/figure>/g)) {

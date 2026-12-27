@@ -26,7 +26,7 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     await page.evaluate(() => document.fonts.ready);
     await page.emulateMedia({ colorScheme: "dark" });
     await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
-    await expect(page.locator('.voice[aria-hidden="false"]')).toHaveCount(1);
+    await expect(page.locator('.voice[aria-hidden="false"]')).toHaveCount(2);
     const sizes = await page.locator("body *").evaluateAll(elements => elements
       .filter(el => el.getClientRects().length && [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()))
       .map(el => getComputedStyle(el).fontSize));
@@ -38,8 +38,15 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBe(width);
     await expect(page.locator(".masthead nav a")).toHaveCount(6);
     await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU"]);
-    await expect(page.locator(".note blockquote")).toBeVisible();
-    await expect(page.locator(".story a")).toHaveCount(0);
+    await expect(page.locator(".note > blockquote")).toBeVisible();
+    await expect(page.locator(".story > p a")).toHaveCount(0);
+    await expect(page.locator(".story .voice")).toHaveCount(7);
+    await expect(page.locator(".signoff .voice")).toHaveCount(7);
+    await expect(page.locator(".signoff .voice .mackley-face")).toHaveCount(0);
+    const names = await page.locator('.byline strong, .signoff .voice[aria-hidden="false"] a').evaluateAll(
+      els => els.map(el => el.getBoundingClientRect().top));
+    expect(Math.abs(names[0] - names[1])).toBeLessThan(2);
+    expect(new Set(await page.locator(".voice blockquote").allTextContents()).size).toBe(14);
   }
 });
 
