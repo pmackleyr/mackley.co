@@ -3,9 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#e5e7e6" />
-  <title>Teacher Pricing | MACKLEY</title>
+  <title>Teacher Preorders | MACKLEY</title>
   <meta name="description" content="MACKLEY copper neti pots for yoga teachers. See your earnings at $30 wholesale and $60 suggested retail, and preorder pots from the next batch." />
   <link rel="canonical" href="https://mackley.co/nextbatch/" />
   <meta property="og:title" content="Pure Copper Neti Pot · Teacher Pricing" />
@@ -14,8 +15,8 @@
   <meta property="og:url" content="https://mackley.co/nextbatch/" />
   <link rel="icon" href="/public/assets/favicon-inter-32.png" />
   <link rel="preload" href="/nextbatch/fonts/dm-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/nextbatch/styles.css?v=5e8cf5f4e" />
-  <script defer src="/nextbatch/calculator.js?v=2"></script>
+  <link rel="stylesheet" href="/nextbatch/styles.css?v=3" />
+  <script defer src="/nextbatch/calculator.js?v=3"></script>
 </head>
 <body class="teachers">
   <header class="teacher-header">
@@ -28,13 +29,17 @@
         alt="A MACKLEY copper neti pot held in the sunlight" />
       <figcaption>
         <h1>Earn <span id="per-pot">$30</span><br />per pot.</h1>
-        <p>“You enter this world on a breath. You leave when breathing stops. The shape of your life is determined by the shape of every breath you take in between.” <span>— Mackley</span></p>
+        <p>At the Bihar School of Yoga, I watched the older yogis begin each morning with a copper neti pot. — Parker</p>
       </figcaption>
     </figure>
 
     <section class="calculator" aria-label="Teacher earnings calculator">
       <h2>Pure Copper Neti Pot</h2>
       <p class="spec">Hand-pressed · 400 mL · Towel included</p>
+      <div class="deadline" id="deadline">
+        <p id="closing">Preorders close <time id="cutoff" datetime="2027-01-10T20:00:00-07:00">Sunday, January 10, 2027 at 8 p.m. MT</time></p>
+        <time role="timer" aria-label="Time left to preorder" id="clock"></time>
+      </div>
       <dl class="pricing">
         <div>
           <dt>Your cost</dt>
@@ -46,7 +51,7 @@
         </div>
       </dl>
 
-      <div id="interactive" hidden>
+      <form id="interactive" method="post" action="https://api.mackley.co/nextbatch/checkout" hidden aria-label="Preorder copper neti pots">
         <div class="quantity">
           <label for="sold">How many pots?</label>
           <span id="count">4</span>
@@ -69,15 +74,41 @@
           <p class="total"><span id="label"></span> <strong id="amount"></strong></p>
           <p id="math"></p>
         </div>
-        <p class="fine" id="note">Before shipping, taxes, fees and other expenses.</p>
-        <a class="buy" id="request"></a>
-      </div>
+        <p class="fine" id="note">At $60 each, before taxes, fees and other expenses.</p>
+        <fieldset id="contact">
+          <legend>Your details</legend>
+          <label>Full name
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
+          </label>
+          <label>Email
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" maxlength="254" required />
+          </label>
+        </fieldset>
+        <button class="buy" id="preorder" type="submit"></button>
+        <p id="error" role="alert" hidden></p>
+        <p class="checkout-note" id="details">
+          <span id="shipping">U.S. orders · We’ll email you the ship date.</span>
+          <br />Add your shipping address and pay now with Stripe. <a href="/policies/#returns">Shipping &amp; returns</a>
+        </p>
+        <a class="buy" id="large-order" hidden href="mailto:contact@mackley.co?subject=Copper%20neti%20pots%20%E2%80%94%2025%2B">Email Mackley directly</a>
+      </form>
+      <section id="closed" hidden>
+        <h2>This batch is closed.</h2>
+        <p id="grace">If you already opened Stripe, finish paying there by 9 p.m. MT on January 10.</p>
+        <p class="direct"><a href="mailto:contact@mackley.co?subject=Future%20copper%20neti%20pot%20batches">Ask about the next batch</a></p>
+      </section>
+      <section id="confirmation" hidden aria-live="polite">
+        <h2 id="status-title" tabindex="-1">Checking your payment…</h2>
+        <p id="status-body"></p>
+        <button id="retry" class="buy" type="button" hidden>Check payment status</button>
+        <p class="direct"><a href="mailto:contact@mackley.co?subject=Teacher%20preorder">Email Mackley directly</a></p>
+      </section>
       <noscript>
         <p>At $60 retail, earn $120 on 4 pots, $240 on 8, $360 on 12 or $720 on 24, before expenses.</p>
-        <a class="buy" href="mailto:whoismackley@icloud.com?subject=Copper%20neti%20pot%20pre-order">Preorder by email</a>
+        <p>Please enable JavaScript to select a quantity and check out.</p>
       </noscript>
-      <p class="direct">
-        <span id="limit">More than 24? </span><a id="bulk" href="mailto:whoismackley@icloud.com?subject=Copper%20neti%20pots%20%E2%80%94%2025%2B">Email Mackley directly</a>
+      <p class="direct" id="limit">
+        More than 24? <a id="bulk" href="mailto:contact@mackley.co?subject=Copper%20neti%20pots%20%E2%80%94%2025%2B">Email Mackley directly</a>
       </p>
     </section>
   </main>

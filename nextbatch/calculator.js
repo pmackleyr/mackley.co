@@ -6,55 +6,177 @@
   const retail = Number(get("retail").value);
   const slider = get("sold");
   const presets = document.querySelectorAll(".presets button");
-  const bulk = get("bulk");
-  const request = get("request");
-  const address = bulk.href.split("?")[0];
+  const form = get("interactive");
+  const preorder = get("preorder");
+  const query = new URLSearchParams(location.search);
   const money = (amount) => "$" + amount.toLocaleString("en-US");
+  const pots = (n) => n + (n === 1 ? " pot" : " pots");
+  let busy = false;
+  let requestId = "";
+  let closesAt = Date.parse(get("cutoff").dateTime);
+  let expiresAt = closesAt + 3600000;
+  let offset = 0;
+  let closed = false;
+
+  function tick() {
+    const now = Date.now() + offset;
+    const remaining = Math.max(0, Math.ceil((closesAt - now) / 1000));
+    closed = remaining === 0;
+    form.hidden = closed;
+    get("closed").hidden = !closed;
+    get("deadline").hidden = closed;
+    get("limit").hidden = closed || Number(slider.value) === 25;
+    get("grace").hidden = now >= expiresAt;
+    const two = (value) => String(Math.floor(value)).padStart(2, "0");
+    get("clock").textContent = Math.floor(remaining / 86400) + "d " +
+      two(remaining / 3600 % 24) + "h " + two(remaining / 60 % 60) + "m " + two(remaining % 60) + "s";
+  }
+
+  async function syncTime() {
+    try {
+      const response = await fetch("https://api.mackley.co/nextbatch/window", {
+        cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) return;
+      const times = await response.json();
+      if (![times.now, times.closesAt, times.expiresAt].every(Number.isFinite)) return;
+      offset = times.now - Date.now();
+      closesAt = times.closesAt;
+      expiresAt = times.expiresAt;
+      tick();
+    } catch {
+      // The printed deadline still works offline. Checkout enforces it on the server.
+    }
+  }
 
   function render() {
     const n = Number(slider.value);
-    const custom = n === Number(slider.max);
-    const quantity = custom ? "25+" : String(n);
-    const pots = quantity + (n === 1 ? " pot" : " pots");
-
-    get("count").textContent = quantity;
-    slider.setAttribute("aria-valuetext", custom ? "More than 24 pots" : pots);
-    get("less").disabled = n === Number(slider.min);
-    get("more").disabled = custom;
+    const custom = n === 25;
+    get("count").textContent = custom ? "25+" : n;
+    slider.setAttribute("aria-valuetext", custom ? "More than 24 pots" : pots(n));
+    get("less").disabled = busy || n === 1;
+    get("more").disabled = busy || custom;
+    slider.disabled = busy;
     for (const button of presets) {
+      button.disabled = busy;
       button.setAttribute("aria-pressed", String(Number(button.value) === n));
     }
 
-    get("label").textContent = custom ? "Orders over 24" : "You earn";
+    get("label").textContent = custom ? "Orders over 24" : "You earn if all sell";
     get("amount").textContent = custom ? "" : money(n * (retail - cost));
     get("math").textContent = custom
       ? "Let Mackley know how many pots you’d like for your studio."
       : money(n * retail) + " in sales − " + money(n * cost) + " in cost";
-    get("note").hidden = custom;
-    get("limit").hidden = custom;
+    for (const id of ["note", "contact", "details", "preorder"]) get(id).hidden = custom;
+    get("limit").hidden = custom || closed;
+    get("large-order").hidden = !custom;
+    get("contact").disabled = custom || busy;
+    preorder.disabled = custom || busy;
+    preorder.textContent = busy ? "Opening checkout…" : "Preorder " + pots(n) + " · " + money(n * cost);
+  }
 
-    if (custom) {
-      request.href = bulk.href;
-      request.textContent = "Email Mackley directly";
-      bulk.textContent = address.slice("mailto:".length);
-    } else {
-      const subject = "MACKLEY pre-order · " + pots;
-      const body = "Hi Mackley,\r\n\r\nI’d like to pre-order " + n + " copper neti " +
-        (n === 1 ? "pot" : "pots") + " at " + money(cost) + " each from the next batch. " +
-        "Please send the shipping estimate, ship date and payment link.\r\n\r\nThank you!";
-      request.href = address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      request.textContent = "Preorder " + pots + " by email";
-      bulk.textContent = "Email Mackley directly";
+  function edited() {
+    requestId = "";
+    get("error").hidden = true;
+    render();
+  }
+
+  async function post(url, payload) {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(20000)
+    });
+    if (response.status === 410) {
+      closesAt = Date.now() + offset;
+      tick();
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error("Checkout unavailable");
+    return result;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const quantity = Number(slider.value);
+    tick();
+    if (closed || busy || !Number.isInteger(quantity) || quantity < 1 || quantity > 24) return;
+    const name = get("name").value.trim();
+    const email = get("email").value.trim();
+    if (!name || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
+      get("error").textContent = !name ? "Enter your full name." : "Enter a valid email address.";
+      get("error").hidden = false;
+      get(!name ? "name" : "email").focus();
+      return;
+    }
+    get("error").hidden = true;
+    busy = true;
+    render();
+    try {
+      requestId ||= crypto.randomUUID();
+      const result = await post(form.action, { name, email, quantity, requestId });
+      const url = new URL(result.url);
+      if (url.origin !== "https://checkout.stripe.com" || !url.pathname.startsWith("/c/pay/cs_live_")) {
+        throw new Error("Invalid checkout");
+      }
+      location.assign(url.href);
+    } catch {
+      busy = false;
+      render();
+      get("error").textContent = "We couldn’t open Stripe. Please try again or email contact@mackley.co.";
+      get("error").hidden = false;
+    }
+  });
+
+  async function verify(sessionId) {
+    get("confirmation").hidden = false;
+    get("limit").hidden = true;
+    get("retry").hidden = true;
+    get("status-title").textContent = "Checking your payment…";
+    get("status-body").textContent = "";
+    get("status-title").focus();
+    try {
+      const result = await post("https://api.mackley.co/nextbatch/status", { sessionId });
+      if (result.paid !== true) throw new Error("Pending");
+      get("status-title").textContent = "Thank you. Your preorder is paid.";
+      get("status-body").textContent = "We’ve reserved " + pots(result.quantity) +
+        " from the next batch. We’ll email you the ship date.";
+      history.replaceState(null, "", location.pathname);
+    } catch {
+      get("status-title").textContent = "Payment not yet confirmed";
+      get("status-body").textContent = "Please check your email or contact us before placing another order.";
+      get("retry").hidden = false;
     }
   }
 
   get("per-pot").textContent = money(retail - cost);
-  slider.addEventListener("input", render);
-  get("less").addEventListener("click", () => { slider.stepDown(); render(); });
-  get("more").addEventListener("click", () => { slider.stepUp(); render(); });
-  for (const button of presets) {
-    button.addEventListener("click", () => { slider.value = button.value; render(); });
+  const sessionId = query.get("session_id");
+  if (sessionId) {
+    get("deadline").hidden = true;
+    get("retry").addEventListener("click", () => verify(sessionId));
+    verify(sessionId);
+    return;
   }
+  const previous = Number(query.get("quantity"));
+  if (Number.isInteger(previous) && previous >= 1 && previous <= 24) slider.value = previous;
+  form.addEventListener("input", edited);
+  get("less").addEventListener("click", () => { slider.stepDown(); edited(); });
+  get("more").addEventListener("click", () => { slider.stepUp(); edited(); });
+  for (const button of presets) {
+    button.addEventListener("click", () => { slider.value = button.value; edited(); });
+  }
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      busy = false;
+      render();
+      syncTime();
+    }
+  });
   render();
-  get("interactive").hidden = false;
+  tick();
+  syncTime();
+  window.setInterval(tick, 1000);
 })();
