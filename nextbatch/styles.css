@@ -192,21 +192,41 @@ dd, #count, .controls button, .total { font-size: var(--type-lead); }
   .teacher-header, main { max-width: 510px; }
   .teacher-header { height: 58px; }
   main { grid-template-columns: minmax(0, 1fr); min-height: auto; gap: 18px; }
-  .portrait { height: clamp(148px, 23svh, 240px); }
   .portrait img { object-position: center 55%; }
   .portrait::after { background: linear-gradient(95deg,#12130ef2, #11120e9c 34%, transparent 74%); }
-  .portrait figcaption { padding: 18px 18px 7px; }
   .calculator { padding: 0; max-width: none; }
   .pricing { margin: 14px 0; padding: 12px 0; }
   .pricing div + div { padding-left: 8%; }
   .result { padding-top: 12px; margin-top: 16px; }
   .calculator .buy { margin-top: 15px; }
 }
-.portrait p { font-weight: 500; max-width: 29ch; text-shadow: 0 1px 3px #0009; }
-@media (min-width:821px) {
-  .portrait::after { background: linear-gradient(165deg, #12110edb, transparent 38%),linear-gradient(10deg, #13110ef0, transparent 35%); }
+.portrait p {
+  font-weight: 500;
+  max-width: 44ch;
+  line-height: 1.45;
+  text-wrap: pretty;
+  text-shadow: 0 1px 3px #0009;
 }
-@media (max-width:820px) { .portrait p {display: none;} }
+.portrait p span { white-space: nowrap; }
+@media (min-width: 821px) {
+  .portrait::after {
+    background: linear-gradient(165deg, #12110edb, transparent 38%),
+      linear-gradient(0deg, #11120ef5, #11120eb3 23%, transparent 48%);
+  }
+}
+@media (max-width: 820px) {
+  .portrait { --photo: clamp(148px, 23svh, 240px); height: auto; }
+  .portrait img, .portrait::after { height: var(--photo); border-radius: 6px; }
+  .portrait figcaption { position: static; padding: 0; }
+  .portrait h1 { height: var(--photo); padding: 18px; }
+  .portrait p {
+    margin-top: 14px;
+    max-width: none;
+    font-style: italic;
+    color: var(--berry);
+    text-shadow: none;
+  }
+}
 @media print {
   @page { margin: 14mm; }
   body.teachers { padding: 0; background: white; }
@@ -217,6 +237,6 @@ dd, #count, .controls button, .total { font-size: var(--type-lead); }
   .portrait p, .controls, .presets, .calculator .buy, #limit { display: none; }
   .calculator {margin: 8mm auto; max-width: 100%;}
   .direct a {font-size: 0;}
-  .direct a::after {content:"contact@mackley.co";font-size:var(--type-text);}
+  .direct a::after {content:"whoismackley@icloud.com";font-size:var(--type-text);}
   * {print-color-adjust:exact; -webkit-print-color-adjust:exact;}
 }

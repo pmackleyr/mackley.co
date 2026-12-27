@@ -34,7 +34,7 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     expect(new Set(edges).size).toBe(1);
     expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBe(width);
     await expect(page.locator(".masthead nav a")).toHaveCount(6);
-    await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU"]);
+    await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU", "BREATH"]);
     await expect(page.locator(".note blockquote")).toBeVisible();
     await expect(page.locator(".story a")).toHaveCount(0);
   }
@@ -61,9 +61,14 @@ test("one-time offer, packaging, price and terms agree", async ({ page }) => {
 test("film controls, keyboard FAQ and the Stripe handoff work", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Show the inside scene" }).click();
-  await expect(page.locator(".manifesto .show")).toHaveText("from WHO you are inside,");
-  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "How" }).click();
+  await expect(page.locator(".manifesto .show")).toHaveText("From WHO you are inside,");
+  await page.getByRole("button", { name: "Show the breath scene" }).click();
+  await page.getByRole("link", { name: "Start with your BREATH." }).click();
+  await expect(page).toHaveURL(/#pot$/);
+  await page.getByRole("link", { name: "Watch how" }).click();
   await expect(page).toHaveURL(/#how$/);
+  await expect(page.locator("#how video")).toBeInViewport();
+  await expect(page.locator("#how video")).toHaveJSProperty("paused", true);
   const faq = page.locator(".guide");
   const question = faq.getByText("What water and salt should I use?", { exact: true });
   const answer = faq.getByText(/Use distilled or sterile water/);

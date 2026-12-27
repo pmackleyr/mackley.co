@@ -2,6 +2,7 @@
   const cinema = document.querySelector(".cinema");
   const videos = [...cinema.querySelectorAll("video")];
   const lines = [...cinema.querySelectorAll(".manifesto span")];
+  const hook = cinema.querySelector(".hook");
   const control = cinema.querySelector(".motion");
   const navigation = cinema.querySelector(".scene-controls");
   const buttons = [...navigation.children];
@@ -9,7 +10,8 @@
   const scenes = [
     ["surf", "revolution/american", "revolution/march", "revolution/woodstock", "revolution/wall"],
     ["chamber", "heart", "brain"],
-    ["yogi", "astronaut", "surf"]
+    ["astronaut", "surf"],
+    ["yogi"]
   ];
   let sequence = 0;
   let index = 0;
@@ -19,6 +21,11 @@
   let fallbackTimer;
 
   function advance() {
+    // Keep the last scene available while someone is using its link.
+    if (hook.matches(":focus-visible, :hover")) {
+      fallbackTimer = window.setTimeout(advance, 500);
+      return;
+    }
     if (index === scenes.length - 1) sequence++;
     show((index + 1) % scenes.length);
   }

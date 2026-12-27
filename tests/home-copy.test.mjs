@@ -4,11 +4,12 @@ import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("the three film lines, product, Bihar story, guide and note stay in order", () => {
+test("the film, breath link, product, Bihar story, guide and note stay in order", () => {
   const copy = [
     "MACKLEY means <strong>REVOLUTION</strong>.",
-    "from <strong>WHO</strong> you are inside,",
+    "From <strong>WHO</strong> you are inside,",
     "to what <strong>YOU</strong> do outside.",
+    '<a class="hook" href="#pot">Start with your <em><strong>BREATH</strong>.',
     '<h2 class="what-title">What</h2>',
     '<h1 id="product-title">Pure Copper <em>Neti Pot</em></h1>',
     "Where, When, Why",
@@ -41,4 +42,23 @@ test("both buy links, product schema, policy and FAQ agree on the retail price",
   assert.equal((home.match(/data-value="60"[^>]*>Buy[^\n]+?\$60/g) || []).length, 2);
   assert.ok(home.includes("$60 per pot."));
   assert.ok(readFileSync(new URL("../policies/index.html", import.meta.url), "utf8").includes("$60 per pot"));
+});
+
+test("Watch how goes to the inline demonstration without starting playback", () => {
+  const script = readFileSync(new URL("../storefront.js", import.meta.url), "utf8");
+  assert.match(home, /<a class="watch" href="#how">[^]*?Watch how\s*<\/a>/);
+  assert.match(home, /id="how"[^]*?<video controls playsinline[^>]*>\s*<source src="[^"]+nasal-rinse-ritual.mp4"/);
+  assert.doesNotMatch(home, /Watch the ritual|<video[^>]+autoplay/);
+  assert.doesNotMatch(script, /ritual\.play\(/);
+});
+
+test("teacher pricing quotes the storefront and public contact links reach Mackley", () => {
+  const teacher = readFileSync(new URL("../nextbatch/index.html", import.meta.url), "utf8");
+  const passage = home.match(/You enter this world on a breath\..+?every breath you take in between\./)[0];
+  assert.ok(teacher.includes(passage));
+  for (const page of [home, teacher, ...["404.html", "policies/index.html"].map(file =>
+    readFileSync(new URL("../" + file, import.meta.url), "utf8"))]) {
+    assert.ok(page.includes("mailto:whoismackley@icloud.com"));
+    assert.doesNotMatch(page, /contact@mackley\.co/);
+  }
 });

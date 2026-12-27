@@ -145,7 +145,7 @@ body:not(.offer-visible) .header-buy, .mk-button--primary, .buy {
   color: var(--silver);
 }
 
-/* A single film frame holds the original three-part opening. */
+/* Opening film and the link to the pot. */
 .cinema {
   position: relative;
   display: grid;
@@ -204,6 +204,22 @@ body:not(.offer-visible) .header-buy, .mk-button--primary, .buy {
   transition: opacity .35s;
 }
 .manifesto .show { opacity: 1; transition-delay: .25s; }
+.manifesto span:not(.show) { pointer-events: none; }
+.manifesto span:not(.show) .hook { visibility: hidden; }
+.hook em { white-space: nowrap; }
+.hook svg {
+  display: inline-block;
+  width: .73em;
+  height: .73em;
+  margin-inline-start: .22em;
+  fill: none;
+  stroke: var(--berry);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .2s;
+}
+.hook:is(:hover, :focus-visible) svg { transform: translateY(.09em); }
 .scene-controls, .motion { position: absolute; bottom: 5px; display: flex; }
 .scene-controls button, .motion {
   display: grid;
@@ -506,7 +522,7 @@ details[open] summary::after { content: "−"; }
 }
 
 /* Existing policy page and optional analytics preference. */
-.mk-policies { max-width: 790px; padding: 72px 24px; margin: auto; }
+.mk-policies { overflow-wrap: anywhere; max-width: 790px; padding: 72px 24px; margin: auto; }
 .mk-policies h1 { margin: 15px 0; }
 .mk-policies h2 { margin-bottom: 24px; }
 .mk-policies h3 { margin-top: 30px; }

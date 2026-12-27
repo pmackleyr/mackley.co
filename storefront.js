@@ -145,10 +145,6 @@
   window.addEventListener("resize", updateChapter);
 
   const ritual = document.querySelector(".demo video");
-  document.querySelector(".watch").addEventListener("click", () => {
-    // Keep native playback controls available when a browser declines play().
-    ritual.play().catch(() => {});
-  });
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) ritual.pause();
   }).observe(ritual);
