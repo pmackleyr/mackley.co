@@ -80,8 +80,8 @@ function checkOrder(call, data) {
   assert.equal(p.has("line_items[0][price]"), false);
   assert.equal(p.has("line_items[1][quantity]"), false);
   assert.notEqual(p.get("line_items[0][adjustable_quantity][enabled]"), "true");
-  assert.match(p.get("success_url") ?? "", /^https:\/\/mackley\.co\/nextbatch[/?].*\{CHECKOUT_SESSION_ID\}/);
-  assert.match(p.get("cancel_url") ?? "", /^https:\/\/mackley\.co\/nextbatch[/?]/);
+  assert.match(p.get("success_url") ?? "", /^https:\/\/mackley\.co\/batch03[/?].*\{CHECKOUT_SESSION_ID\}/);
+  assert.match(p.get("cancel_url") ?? "", /^https:\/\/mackley\.co\/batch03[/?]/);
 }
 test("all 24 quantities produce an exact, one-time US Stripe preorder with receipt", async () => {
   for (let quantity = 1; quantity <= 24; quantity++) {
@@ -136,7 +136,7 @@ for (const route of [checkout, status]) {
   test(route + " allows only HTTPS apex origin, including preflight", async () => {
     const data = route === checkout ? order() : { sessionId };
     for (const bad of [null, "null", "https://mackley.co.example.org", "https://www.mackley.co", "http://mackley.co", "http://localhost:8000"]) {
-      const res = await request(route, data, { origin: bad, headers: { Referer: origin + "/nextbatch/" } });
+      const res = await request(route, data, { origin: bad, headers: { Referer: origin + "/batch03/" } });
       assertClientError(res, String(bad));
       const pre = await request(route, undefined, { method: "OPTIONS", origin: bad });
       assert.ok(!pre.ok || !pre.headers.has("access-control-allow-origin"));

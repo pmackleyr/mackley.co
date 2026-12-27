@@ -53,10 +53,14 @@ test("Watch how goes to the inline demonstration without starting playback", () 
 });
 
 test("teacher preorders highlight earnings and public contact links reach Mackley", () => {
-  const teacher = readFileSync(new URL("../nextbatch/index.html", import.meta.url), "utf8");
+  const teacher = readFileSync(new URL("../batch03/index.html", import.meta.url), "utf8");
   const passage = home.match(/You enter this world on a breath\..+?every breath you take in between\./)[0];
   assert.ok(!teacher.includes(passage));
   assert.ok(teacher.includes("$20–$30"));
+  assert.ok(teacher.includes('href="https://mackley.co/batch03/"'));
+  assert.doesNotMatch(teacher, /Ask your students the first week back|Start checkout by/);
+  const legacy = readFileSync(new URL("../nextbatch/index.html", import.meta.url), "utf8");
+  assert.ok(legacy.includes('location.replace("/batch03/" + location.search + location.hash)'));
   assert.doesNotMatch(teacher, /mailto:|@icloud\.com/);
   assert.match(teacher, /id="sold" min="1" max="25" step="1" value="8"/);
   for (const page of [home, ...["404.html", "policies/index.html"].map(file =>
@@ -68,11 +72,11 @@ test("teacher preorders highlight earnings and public contact links reach Mackle
 
 test("storefront pages load the shared theme and keep the copper photo off its white canvas", () => {
   const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
-  for (const page of [home, ...["404.html", "policies/index.html", "nextbatch/index.html"].map(read)]) {
+  for (const page of [home, ...["404.html", "policies/index.html", "batch03/index.html"].map(read)]) {
     assert.match(page, /href="\/theme\.css\?v=[a-f0-9]+"/);
     assert.match(page, /name="color-scheme" content="light dark"/);
   }
   assert.match(read("theme.css"), /@media screen and \(prefers-color-scheme: dark\)/);
   assert.match(read("styles.css"), /\.copper img, \.copper::after\s*\{\s*clip-path: polygon\(/);
-  assert.doesNotMatch(read("nextbatch/calculator.js"), /@icloud\.com|@mackley\.co/);
+  assert.doesNotMatch(read("batch03/calculator.js"), /@icloud\.com|@mackley\.co/);
 });
