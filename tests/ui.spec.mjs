@@ -41,7 +41,8 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     await expect(page.locator(".footer nav a")).toHaveText(["Contact", "Privacy", "Terms"]);
     for (const section of [".story .reader", "#breath"]) {
       const reader = page.locator(section);
-      await expect(reader.locator(".voice")).toHaveCount(14);
+      await expect(reader.locator(".voice")).toHaveCount(28);
+      expect(new Set(await reader.locator(".voice blockquote").allTextContents()).size).toBe(28);
       await expect(reader.locator(".face:visible")).toHaveCount(1);
       await expect(reader.locator(".face:visible")).toHaveCSS("width", width <= 600 ? "54px" : "60px");
       await expect(reader.locator("blockquote:visible")).toHaveCount(1);
@@ -49,6 +50,23 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     }
     expect(new Set(await page.locator(".voice blockquote").allTextContents()).size).toBe(28);
   }
+});
+
+test("either reader can cycle through every profile without showing a simultaneous duplicate", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const readers = page.locator(".reader");
+  const active = '.voice[aria-hidden="false"] figcaption';
+  for (const reader of await readers.all()) {
+    const names = new Set();
+    for (let i = 0; i < 28; i++) {
+      names.add(await reader.locator(active).innerText());
+      expect(new Set(await readers.locator(active).allInnerTexts()).size).toBe(2);
+      await reader.getByRole("button", { name: "Next passage" }).click();
+    }
+    expect(names.size).toBe(28);
+  }
+  expect(await page.locator("[id]").evaluateAll(nodes => new Set(nodes.map(el => el.id)).size === nodes.length)).toBe(true);
 });
 
 test("one-time offer, packaging, price and terms agree", async ({ page }) => {

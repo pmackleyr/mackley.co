@@ -78,7 +78,7 @@ test("the story and footer share twenty-eight unique passages", () => {
   assert.equal(home.match(/class="face mackley-face"/g).length, 1);
   assert.match(readFileSync(new URL("../styles.css", import.meta.url), "utf8"), /\.voice blockquote \{[^}]*color: var\(--berry\)/);
   for (const [, , group] of readers) {
-    assert.equal(group.match(/class="voice"/g).length, 14);
+    assert.match(group, /class="voice"/);
     assert.equal(group.match(/class="reader-tools"/g).length, 1);
   }
   assert.equal(new Set([...home.matchAll(/<blockquote>\s*(?:<p class="excerpt">)?(“.+?”)/g)].map(m => m[1])).size, 28);
@@ -104,4 +104,16 @@ test("storefront pages load the shared theme and keep the copper photo off its w
   assert.doesNotMatch(read("theme.css"), /@media screen and \(prefers-color-scheme: dark\)/);
   assert.match(read("styles.css"), /\.copper img, \.copper::after\s*\{\s*clip-path: polygon\(/);
   assert.doesNotMatch(read("batch03/calculator.js"), /@icloud\.com|@mackley\.co/);
+});
+
+test("each storefront page declares the same Mackley icons", () => {
+  const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+  const tags = page => page.match(/<link rel="(?:apple-touch-)?icon"[^>]*>/g);
+  for (const page of [home, ...["404.html", "batch03/index.html", "policies/index.html"].map(read)]) {
+    assert.deepEqual(tags(page), tags(home));
+    for (const file of ["favicon.svg", "favicon.ico", "apple-touch-icon.png"]) {
+      assert.ok(tags(page).some(tag => tag.includes('href="/' + file + '?v=')));
+    }
+  }
+  assert.match(read("favicon.svg"), /fill="#991747"/);
 });
