@@ -1088,7 +1088,7 @@ async function teacherOrder(request, env, path) {
       "line_items[0][price_data][product]": "prod_TjrlBklHSKvSEf",
       "line_items[0][quantity]": String(quantity),
       "shipping_address_collection[allowed_countries][0]": "US",
-      "custom_text[submit][message]": "Preorder by January 10, 2027. Pay by 9 p.m. Mountain that evening. We’ll email you the ship date. To cancel before shipment, email whoismackley@icloud.com.",
+      "custom_text[submit][message]": "Pay for the pots by January 10, 2027 at 9 p.m. Mountain. U.S. shipping is extra. We’ll email the shipping quote and ship date for approval. You can cancel before shipment.",
       "payment_intent_data[description]": "MACKLEY teacher preorder - " + quantity + (quantity === 1 ? " pot" : " pots"),
       "payment_intent_data[receipt_email]": email
     });
