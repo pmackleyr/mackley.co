@@ -113,24 +113,48 @@
     update();
   });
 
-  // Keep the user-facing local preview current without touching production.
-  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
-    let stamp = "";
-    let running = false;
-    window.setInterval(async () => {
-      if (document.hidden || running) return;
-      running = true;
-      try {
-        const urls = [location.pathname, "/styles.css", "/storefront.js"];
-        const headers = await Promise.all(urls.map(async (url) => {
-          const response = await fetch(url, { method: "HEAD", cache: "no-store" });
-          return `${response.headers.get("last-modified")}:${response.headers.get("content-length")}`;
-        }));
-        const next = headers.join("|");
-        if (stamp && stamp !== next) location.reload();
-        stamp = next;
-      } catch (_) { /* The page remains usable if the local server stops. */ }
-      finally { running = false; }
-    }, 1800);
+})();
+
+(() => {
+  const offer = document.querySelector(".offer");
+  if (!offer) return;
+
+  const asin = window.MACKLEYProduct?.amazonAsin;
+  if (/^[A-Z0-9]{10}$/.test(asin || "")) {
+    const link = offer.querySelector("[data-amazon]");
+    link.href = "https://www.amazon.com/dp/" + asin;
+    link.hidden = false;
   }
+
+  const header = document.querySelector(".masthead");
+  const chapters = Array.from(header.querySelectorAll("nav a"), (link) => ({
+    link,
+    section: document.querySelector(link.hash)
+  }));
+  let current;
+  function updateChapter() {
+    const readingLine = Math.max(0, header.getBoundingClientRect().bottom) + 48;
+    const active = chapters.findLast(({ section }) => section.getBoundingClientRect().top <= readingLine);
+    if (active === current) return;
+    current?.link.removeAttribute("aria-current");
+    active?.link.setAttribute("aria-current", "location");
+    current = active;
+  }
+  updateChapter();
+  window.addEventListener("scroll", updateChapter, { passive: true });
+  window.addEventListener("resize", updateChapter);
+
+  const ritual = document.querySelector(".demo video");
+  document.querySelector(".watch").addEventListener("click", () => {
+    // Keep native playback controls available when a browser declines play().
+    ritual.play().catch(() => {});
+  });
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) ritual.pause();
+  }).observe(ritual);
+
+  const action = document.querySelector(".buy");
+  new IntersectionObserver(([entry]) => {
+    document.body.classList.toggle("offer-visible", entry.intersectionRatio >= .9);
+  }, { rootMargin: "-72px 0px 0px", threshold: .9 }).observe(action);
 })();

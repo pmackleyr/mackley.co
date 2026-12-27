@@ -43,9 +43,11 @@ test("storefront checkout is separate from the legacy prescription workflow", as
   ]);
 
   const retailPaymentLink = "https://buy.stripe.com/7sY00j0Mx6EGdd256idwc05";
-  for (const page of [home, netiPot, checkout]) {
+  assert.match(netiPot, /location.replace\(home.href\)/);
+  assert.ok(netiPot.includes('home.hash = location.hash || "#pot"'));
+  for (const page of [home, checkout, await read("checkout.html"), await read("policies/index.html"), await read("404.html"), await read("product-data.js")]) {
     assert.ok(page.includes(retailPaymentLink));
-    assert.doesNotMatch(page, /Get Prescription|data-neti-lead-form|next=payment/);
+    assert.doesNotMatch(page, /Get Prescription|data-neti-lead-form|next=payment|checkout\/index\.html/);
   }
   for (const page of [formula, intake, oldProduct]) {
     assert.match(page, /http-equiv="refresh" content="0; url=\/neti"/);

@@ -4,25 +4,31 @@ import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 
-test("scene video and poster share grayscale without desaturating products", () => {
-  assert.match(css, /\.mk-scene__media video,\.mk-scene__media img\{[^}]*filter:grayscale\(1\)/);
+test("film and poster share grayscale without desaturating the product", () => {
+  assert.match(css, /\.film\s*\{[^}]*filter:\s*grayscale\(1\)/);
   assert.doesNotMatch(css, /\.mk-gallery[^{}]*\{[^}]*grayscale/);
 });
 
-test("navigation removes glow and provides opaque accessibility fallbacks", () => {
-  const header = css.match(/\.mk-header\{([^}]+)\}/)[1];
-  assert.match(header, /background:#fff/);
-  assert.match(css, /\.mk-header\{background:rgba\(255,255,255,\.12\);[^}]*backdrop-filter:blur\(6px\)\}/);
-  assert.match(css, /\.mk-header \.mk-button--secondary\{background:rgba\(255,255,255,\.64\)/);
-  assert.doesNotMatch(header, /inset 0/);
-  assert.match(css, /\.mk-header :is\(\.mk-logo,\.mk-button--secondary\)\{text-shadow:none;color:var\(--mk-ink\)/);
-  assert.match(css, /\.mk-header \.mk-brand\{color:var\(--mk-red\)/);
-  assert.match(css, /@media\(prefers-reduced-transparency:reduce\),\(prefers-contrast:more\)\{\.mk-header\{background:#fff;[^}]*backdrop-filter:none/);
+test("the film and storefront use only three responsive sizes", () => {
+  const sizes = [...css.matchAll(/--type-([a-z]+): clamp\(/g)].map(match => match[1]);
+  assert.deepEqual(sizes, ["text", "lead", "display"]);
+  assert.match(css, /h1, \.manifesto \{ font-size: var\(--type-display\)/);
+  for (const [, value] of css.matchAll(/\bfont-size:\s*([^;]+)/g)) {
+    assert.match(value, /^(inherit|var\(--type-(text|lead|display)\))$/);
+  }
 });
 
-test("Learn more retains 4.5:1 contrast even over a black backdrop", () => {
-  const luminance = (rgb) => rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  const background = luminance([255, 255, 255].map(v => v * (0.64 + 0.12 * (1 - 0.64))));
-  const text = luminance([29, 29, 31]);
-  assert.ok((background + 0.05) / (text + 0.05) >= 4.5);
+test("navigation has an opaque high-contrast fallback and motion can be reduced", () => {
+  assert.match(css, /prefers-reduced-transparency: reduce[^{}]+prefers-contrast: more[^}]+\.masthead[^}]+background: var\(--silver\)[^}]+backdrop-filter: none/);
+  assert.match(css, /prefers-reduced-motion: reduce[^}]+scroll-behavior: auto/);
+});
+
+test("ink pink stays legible against the silver background", () => {
+  const luminance = (name) => {
+    const hex = css.match(new RegExp("--" + name + ": #([a-f0-9]{6});"))[1];
+    return hex.match(/../g).map(v => parseInt(v, 16) / 255)
+      .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  };
+  assert.ok((luminance("silver") + 0.05) / (luminance("berry") + 0.05) >= 4.5);
 });
