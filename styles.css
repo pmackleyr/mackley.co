@@ -472,6 +472,7 @@ details[open] summary::after { content: "−"; }
 }
 .story .reader { margin-top: 24px; }
 .reader {
+  --portrait: 60px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
   color: var(--quiet);
@@ -488,7 +489,7 @@ details[open] summary::after { content: "−"; }
   grid-area: 1 / 1;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: 44px auto;
+  grid-template-rows: var(--portrait) auto;
   column-gap: 12px;
   row-gap: 8px;
   align-content: start;
@@ -496,7 +497,7 @@ details[open] summary::after { content: "−"; }
 }
 .voice:not(:first-child):not([aria-hidden]), .voice[aria-hidden="true"] { visibility: hidden; }
 .voice .face { grid-area: 1 / 1; }
-.voice figcaption { grid-area: 1 / 2; margin-right: 112px; }
+.voice figcaption { grid-area: 1 / 2; margin-right: 112px; overflow-wrap: anywhere; }
 .voice blockquote {
   color: var(--berry);
   grid-area: 2 / 1 / 3 / -1;
@@ -512,7 +513,7 @@ details[open] summary::after { content: "−"; }
 .reader-tools {
   display: flex;
   position: absolute;
-  top: 20px;
+  top: calc(20px + (var(--portrait) - 44px) / 2);
   right: -10px;
 }
 .reader-tools button { width: 40px; height: 44px; display: grid; place-items: center; }
@@ -524,8 +525,15 @@ details[open] summary::after { content: "−"; }
   .voice .journal { display: none; }
   .voice abbr { display: inline; }
 }
+@media (max-width: 600px) {
+  .reader { --portrait: 54px; }
+}
+@container (max-width: 310px) {
+  .reader-tools button { width: 34px; }
+  .voice figcaption { margin-right: 96px; }
+}
 .face {
-  width: 42px;
+  width: var(--portrait);
   height: auto;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -554,6 +562,25 @@ details[open] summary::after { content: "−"; }
 .face-9 { background-position: 33.33333% 100%; }
 .face-10 { background-position: 66.66667% 100%; }
 .face-11 { background-position: 100% 100%; }
+
+.engraving.second {
+  background-image: url("/public/assets/voices-2.webp");
+  background-size: 700% 200%;
+}
+.face-12 { background-position: 0% 0%; }
+.face-13 { background-position: 16.666667% 0%; }
+.face-14 { background-position: 33.333333% 0%; }
+.face-15 { background-position: 50% 0%; }
+.face-16 { background-position: 66.666667% 0%; }
+.face-17 { background-position: 83.333333% 0%; }
+.face-18 { background-position: 100% 0%; }
+.face-19 { background-position: 0% 100%; }
+.face-20 { background-position: 16.666667% 100%; }
+.face-21 { background-position: 33.333333% 100%; }
+.face-22 { background-position: 50% 100%; }
+.face-23 { background-position: 66.666667% 100%; }
+.face-24 { background-position: 83.333333% 100%; }
+.face-25 { background-position: 100% 100%; }
 
 .mk-not-found {
   padding: 18svh var(--inset);
