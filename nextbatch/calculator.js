@@ -119,7 +119,7 @@
       requestId ||= crypto.randomUUID();
       const result = await post(form.action, { name, email, quantity, requestId });
       const url = new URL(result.url);
-      if (url.origin !== "https://checkout.stripe.com" || !url.pathname.startsWith("/c/pay/cs_live_")) {
+      if (url.origin !== "https://checkout.stripe.com" || url.username || url.password || !/\/cs_live_[A-Za-z0-9]+$/.test(url.pathname)) {
         throw new Error("Invalid checkout");
       }
       location.assign(url.href);

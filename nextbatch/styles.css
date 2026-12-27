@@ -152,6 +152,7 @@ h2 {
 }
 #closing { flex: 1 1 18ch; line-height: 1.35; text-wrap: balance; }
 #cutoff { font-weight: 600; }
+.timing { flex-basis: 100%; color: var(--quiet); line-height: 1.4; text-wrap: pretty; }
 #clock {
   color: var(--berry);
   font-size: var(--type-lead);

@@ -15,8 +15,8 @@
   <meta property="og:url" content="https://mackley.co/nextbatch/" />
   <link rel="icon" href="/public/assets/favicon-inter-32.png" />
   <link rel="preload" href="/nextbatch/fonts/dm-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/nextbatch/styles.css?v=4" />
-  <script defer src="/nextbatch/calculator.js?v=4"></script>
+  <link rel="stylesheet" href="/nextbatch/styles.css?v=5" />
+  <script defer src="/nextbatch/calculator.js?v=6"></script>
 </head>
 <body class="teachers">
   <header class="teacher-header">
@@ -39,6 +39,7 @@
       <div class="deadline" id="deadline">
         <p id="closing">Preorders close <time id="cutoff" datetime="2027-01-10T20:00:00-07:00">Sunday, January 10, 2027 at 8 p.m. MT</time></p>
         <time role="timer" aria-label="Time left to preorder" id="clock"></time>
+        <p class="timing">Take the first week back after New Year’s to ask your students who’d like a pot. Start checkout by 8 p.m. Mountain and finish paying by 9 p.m. that night.</p>
       </div>
       <dl class="pricing">
         <div>
@@ -74,7 +75,7 @@
           <p class="total"><span id="label"></span> <strong id="amount"></strong></p>
           <p id="math"></p>
         </div>
-        <p class="fine" id="note">At $60 each, before taxes, fees and other expenses.</p>
+        <p class="fine" id="note">At $60 each, before shipping, taxes and fees.</p>
         <fieldset id="contact">
           <legend>Your details</legend>
           <label>Full name
@@ -87,8 +88,8 @@
         <button class="buy" id="preorder" type="submit"></button>
         <p id="error" role="alert" hidden></p>
         <p class="checkout-note" id="details">
-          <span id="shipping">U.S. orders · We’ll email you the ship date.</span>
-          <br />Add your shipping address and pay now with Stripe. <a href="/policies/#returns">Shipping &amp; returns</a>
+          <span id="shipping">U.S. shipping is extra. We’ll email you the shipping quote and ship date for approval.</span>
+          <br />Pay for the pots now with Stripe. <a href="/policies/#returns">Shipping &amp; returns</a>
         </p>
         <a class="buy" id="large-order" hidden href="mailto:whoismackley@icloud.com?subject=Copper%20neti%20pots%20%E2%80%94%2025%2B">Email Mackley directly</a>
       </form>
