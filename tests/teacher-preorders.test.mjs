@@ -10,7 +10,7 @@ const env = { STRIPE_SECRET_KEY: "mocked-stripe-key", STRIPE_WEBHOOK_SECRET: "mo
 const checkout = "/nextbatch/checkout";
 const status = "/nextbatch/status";
 const order = () => ({
-  name: "Jo O’Connor", email: "jo+studio@example.org", quantity: 4, requestId: crypto.randomUUID()
+  name: "Jo O’Connor", email: "jo+studio@example.org", quantity: 4, unitCents: 4000, requestId: crypto.randomUUID()
 });
 const checkoutId = "cs_live_example";
 const sessionId = "cs_live_example1";
@@ -18,7 +18,7 @@ const checkoutURL = "https://checkout.stripe.com/c/pay/" + checkoutId;
 const session = { id: checkoutId, livemode: true, url: checkoutURL };
 const paid = {
   id: sessionId, livemode: true, mode: "payment", payment_status: "paid", status: "complete",
-  metadata: { channel: "teacher-preorder", quantity: "4" }, currency: "usd", amount_subtotal: 12000,
+  metadata: { channel: "teacher-preorder", quantity: "4" }, currency: "usd", amount_subtotal: 16000,
   customer_details: { email: "private@example.org", name: "Private Name" }
 };
 const originalFetch = globalThis.fetch;
@@ -67,7 +67,7 @@ function checkOrder(call, data) {
     customer_email: data.email,
     "payment_intent_data[receipt_email]": data.email,
     "line_items[0][quantity]": String(data.quantity),
-    "line_items[0][price_data][unit_amount]": "3000",
+    "line_items[0][price_data][unit_amount]": String(data.unitCents),
     "line_items[0][price_data][currency]": "usd",
     "line_items[0][price_data][product]": "prod_TjrlBklHSKvSEf",
     "metadata[channel]": "teacher-preorder",
@@ -83,9 +83,9 @@ function checkOrder(call, data) {
   assert.match(p.get("success_url") ?? "", /^https:\/\/mackley\.co\/nextbatch[/?].*\{CHECKOUT_SESSION_ID\}/);
   assert.match(p.get("cancel_url") ?? "", /^https:\/\/mackley\.co\/nextbatch[/?]/);
 }
-test("all 25 quantities produce an exact, one-time US Stripe preorder with receipt", async () => {
-  for (let quantity = 1; quantity <= 25; quantity++) {
-    const data = { ...order(), quantity };
+test("all 24 quantities produce an exact, one-time US Stripe preorder with receipt", async () => {
+  for (let quantity = 1; quantity <= 24; quantity++) {
+    const data = { ...order(), quantity, unitCents: quantity <= 4 ? 4000 : 4200 - 50 * quantity };
     const res = await request(checkout, data);
     assert.equal(res.status, 200);
     assertCORS(res);
@@ -122,7 +122,7 @@ test("invalid contact details, request IDs and quantities are rejected before St
   for (const [key, invalid] of Object.entries({
     name: [undefined, "", "   ", "Jo\nSmith", "Jo\u0000Smith", 7],
     email: [undefined, "", " ", "jo", "bad@@example.org", "a b@example.org", "jo\rsmith@example.org", 7],
-    quantity: [undefined, null, 0, -1, 26, 27, 1.2, "4", "0", true, [4], {}],
+    quantity: [undefined, null, 0, -1, 25, 26, 27, 1.2, "4", "0", true, [4], {}],
     requestId: [undefined, "", "bad\r\nkey"]
   })) {
     for (const value of invalid) {
@@ -177,7 +177,7 @@ test("invalid session identifiers never reach Stripe", async () => {
 test("status rejects unpaid, unrelated or inconsistent sessions when Stripe returns a mismatch", async () => {
   for (const overrides of [
     { livemode: false }, { id: "cs_live_unrelated" }, { payment_status: "unpaid" }, { payment_status: "no_payment_required" }, { mode: "subscription" },
-    { currency: "eur" }, { amount_subtotal: 11999 }, { metadata: {} },
+    { currency: "eur" }, { amount_subtotal: 15999 }, { metadata: {} },
     { metadata: { ...paid.metadata, channel: "other" } },
     { metadata: { ...paid.metadata, quantity: "4abc" } },
     { metadata: { ...paid.metadata, quantity: "26" }, amount_subtotal: 78000 },
@@ -249,15 +249,15 @@ test("the same Denver cutoff closes new orders on the server and accommodates pa
   assert.equal((await request(status, { sessionId })).status, 200);
 });
 
-test("only an explicit bulk contact request above 25 can reveal the address", async () => {
+test("only an explicit bulk contact request above 24 can reveal the address", async () => {
   const path = "/nextbatch/bulk-contact";
-  for (const quantity of [8, 24, 25, "26", 26.5, null]) {
+  for (const quantity of [8, 24, "25", 25.5, null]) {
     const res = await request(path, { quantity });
     assert.equal(res.status, 400);
     assert.doesNotMatch(await res.text(), /@/);
   }
-  assert.equal((await request(path, { quantity: 26 }, { origin: null })).status, 403);
-  const res = await request(path, { quantity: 26 });
+  assert.equal((await request(path, { quantity: 25 }, { origin: null })).status, 403);
+  const res = await request(path, { quantity: 25 });
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("cache-control"), "no-store");
   assert.equal((await res.json()).email, "whoismackley@icloud.com");
@@ -265,10 +265,26 @@ test("only an explicit bulk contact request above 25 can reveal the address", as
 });
 
 test("payment verification accepts the default and largest paid order", async () => {
-  for (const quantity of [8, 25]) {
-    reply = () => Response.json({ ...paid, amount_subtotal: 3000 * quantity,
+  for (const quantity of [8, 24]) {
+    reply = () => Response.json({ ...paid, amount_subtotal: (quantity === 8 ? 3800 : 3000) * quantity,
       metadata: { ...paid.metadata, quantity: String(quantity) } });
     const res = await request(status, { sessionId });
     assert.deepEqual(await res.json(), { paid: true, quantity });
   }
+});
+test("Stripe determines the Checkout path but the host and live session must match", async () => {
+  const url = "https://checkout.stripe.com/pay/" + checkoutId + "#checkout";
+  reply = () => Response.json({ ...session, url });
+  assert.deepEqual(await (await request(checkout, order())).json(), { url });
+  for (const invalid of [url.replace("stripe.com", "stripe.com.example.org"), url.replace(checkoutId, checkoutId + "2"), url.replace("https:", "http:")]) {
+    reply = () => Response.json({ ...session, url: invalid });
+    assert.equal((await request(checkout, order())).status, 503);
+  }
+});
+
+test("stale or altered teacher quotes cannot create a charge", async () => {
+  for (const unitCents of [undefined, 1, 3000, 3999]) {
+    assert.equal((await request(checkout, { ...order(), unitCents })).status, 409);
+  }
+  assert.equal(calls.length, 0);
 });

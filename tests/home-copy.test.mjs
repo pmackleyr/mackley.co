@@ -52,12 +52,13 @@ test("Watch how goes to the inline demonstration without starting playback", () 
   assert.doesNotMatch(script, /ritual\.play\(/);
 });
 
-test("teacher pricing quotes the storefront and public contact links reach Mackley", () => {
+test("teacher preorders highlight earnings and public contact links reach Mackley", () => {
   const teacher = readFileSync(new URL("../nextbatch/index.html", import.meta.url), "utf8");
   const passage = home.match(/You enter this world on a breath\..+?every breath you take in between\./)[0];
-  assert.ok(teacher.includes(passage));
+  assert.ok(!teacher.includes(passage));
+  assert.ok(teacher.includes("$20–$30"));
   assert.doesNotMatch(teacher, /mailto:|@icloud\.com/);
-  assert.match(teacher, /id="sold" min="1" max="26" step="1" value="8"/);
+  assert.match(teacher, /id="sold" min="1" max="25" step="1" value="8"/);
   for (const page of [home, ...["404.html", "policies/index.html"].map(file =>
     readFileSync(new URL("../" + file, import.meta.url), "utf8"))]) {
     assert.ok(page.includes("mailto:whoismackley@icloud.com"));
