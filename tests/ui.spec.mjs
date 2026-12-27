@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const retailCheckout = "https://buy.stripe.com/7sY00j0Mx6EGdd256idwc05";
+const retailCheckout = "https://buy.stripe.com/14A9AT8eZ6EGdd26amdwc06";
 
 test("checkout and photos remain usable without JavaScript", async ({ browser }) => {
   for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1440, height: 1000 }]) {

@@ -42,7 +42,7 @@ test("storefront checkout is separate from the legacy prescription workflow", as
     read("worker/src/index.js")
   ]);
 
-  const retailPaymentLink = "https://buy.stripe.com/7sY00j0Mx6EGdd256idwc05";
+  const retailPaymentLink = "https://buy.stripe.com/14A9AT8eZ6EGdd26amdwc06";
   assert.match(netiPot, /location.replace\(home.href\)/);
   assert.ok(netiPot.includes('home.hash = location.hash || "#pot"'));
   for (const page of [home, checkout, await read("checkout.html"), await read("policies/index.html"), await read("404.html"), await read("product-data.js")]) {

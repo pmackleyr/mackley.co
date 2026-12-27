@@ -14,7 +14,7 @@
     value: "60",
     currency: "USD",
     stripeProductId: "prod_TjrlBklHSKvSEf",
-    intakeLink: "https://buy.stripe.com/7sY00j0Mx6EGdd256idwc05",
+    intakeLink: "https://buy.stripe.com/14A9AT8eZ6EGdd26amdwc06",
     commerceAction: "neti-checkout",
     // Set only after confirming the US listing for the 400 mL pot and towel.
     amazonAsin: ""
