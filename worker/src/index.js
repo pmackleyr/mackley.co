@@ -1023,6 +1023,106 @@ async function denyProviderOrder(orderId, env, actor) {
   return orderStoreRequest(env, "/orders/get", { orderId });
 }
 
+// Teacher preorders use normal, one-time Checkout on the retail Stripe account.
+async function teacherOrder(request, env, path) {
+  const origin = "https://mackley.co";
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  const reply = (status, data) => Response.json(data, { status, headers });
+  if (request.headers.get("Origin") !== origin) return reply(403, { error: "Invalid origin." });
+  withCorsHeaders(headers, origin);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  const now = Date.now();
+  const closesAt = Date.parse("2027-01-10T20:00:00-07:00");
+  const expiresAt = closesAt + 3600000;
+  if (path === "/nextbatch/window" && request.method === "GET") {
+    return reply(200, { now, closesAt, expiresAt });
+  }
+  if (path === "/nextbatch/window") return reply(405, { error: "GET required." });
+  if (request.method !== "POST") return reply(405, { error: "POST required." });
+  if (request.headers.get("Content-Type")?.split(";")[0] !== "application/json") {
+    return reply(415, { error: "JSON required." });
+  }
+  if (Number(request.headers.get("Content-Length")) > 2048) return reply(413, { error: "Request too large." });
+  const data = await request.json().catch(() => null);
+  if (!data || typeof data !== "object") return reply(400, { error: "Invalid order." });
+
+  const validCount = (q) => Number.isInteger(q) && q >= 1 && q <= 24;
+  const unit = 3000;
+  const unavailable = () => reply(503, { error: "Stripe is temporarily unavailable. Please try again." });
+  try {
+    if (path === "/nextbatch/status") {
+      if (typeof data.sessionId !== "string" || !/^cs_live_[a-zA-Z0-9]{8,180}$/.test(data.sessionId)) {
+        return reply(400, { error: "Invalid checkout reference." });
+      }
+      const result = await stripeGet("checkout/sessions/" + data.sessionId, env);
+      if (!result.ok) return unavailable();
+      const session = await result.json();
+      const quantity = Number(session.metadata?.quantity);
+      if (session.id !== data.sessionId || !session.livemode || session.mode !== "payment" ||
+          session.metadata?.channel !== "teacher-preorder" || session.currency !== "usd" ||
+          session.metadata.quantity !== String(quantity) || !validCount(quantity) || session.amount_subtotal !== quantity * unit) {
+        return reply(404, { error: "Preorder not found." });
+      }
+      return session.payment_status === "paid" ? reply(200, { paid: true, quantity }) : reply(200, { paid: false });
+    }
+
+    if (now >= closesAt) return reply(410, { error: "This batch is closed." });
+    const { name, email, quantity, requestId } = data;
+    if (!validCount(quantity)) return reply(400, { error: "Choose 1 to 24 pots." });
+    if (typeof name !== "string" || !name.trim() || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) {
+      return reply(400, { error: "Enter your full name." });
+    }
+    if (typeof email !== "string" || email.length > 254 || /[\x00-\x1f\x7f]/.test(email) || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
+      return reply(400, { error: "Enter a valid email address." });
+    }
+    if (typeof requestId !== "string" || !/^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(requestId)) {
+      return reply(400, { error: "Refresh the page to start checkout." });
+    }
+    const params = new URLSearchParams({
+      mode: "payment",
+      customer_email: email,
+      integration_identifier: "mackley_teacher_xnqzvmpt",
+      success_url: origin + "/nextbatch/?session_id={CHECKOUT_SESSION_ID}",
+      cancel_url: origin + "/nextbatch/?quantity=" + quantity,
+      "line_items[0][price_data][currency]": "usd",
+      "line_items[0][price_data][unit_amount]": String(unit),
+      "line_items[0][price_data][product]": "prod_TjrlBklHSKvSEf",
+      "line_items[0][quantity]": String(quantity),
+      "shipping_address_collection[allowed_countries][0]": "US",
+      "custom_text[submit][message]": "Preorder for the next batch. You pay now. We will email you the ship date. You can cancel before shipment at contact@mackley.co.",
+      "payment_intent_data[description]": "MACKLEY teacher preorder - " + quantity + (quantity === 1 ? " pot" : " pots"),
+      "payment_intent_data[receipt_email]": email
+    });
+    // Stripe otherwise expires a session in 24 hours. Leave at least an hour to pay.
+    if (expiresAt - now <= 86400000) params.set("expires_at", String(expiresAt / 1000));
+    params.set("metadata[batch]", "2027-01-10");
+    params.set("payment_intent_data[metadata][batch]", "2027-01-10");
+    for (const prefix of ["metadata", "payment_intent_data[metadata]"]) {
+      params.set(prefix + "[channel]", "teacher-preorder");
+      params.set(prefix + "[quantity]", String(quantity));
+      params.set(prefix + "[product_sku]", INCLUDED_NETI_SKU);
+      params.set(prefix + "[teacher_name]", name.trim());
+    }
+    const result = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + env.STRIPE_SECRET_KEY,
+        "Stripe-Version": "2026-12-16.endive",
+        "Idempotency-Key": "teacher-" + requestId,
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: params.toString()
+    });
+    if (!result.ok) return unavailable();
+    const session = await result.json();
+    if (session.livemode !== true || !session.id?.startsWith("cs_live_") ||
+        !session.url?.startsWith("https://checkout.stripe.com/c/pay/" + session.id)) return unavailable();
+    return reply(200, { url: session.url });
+  } catch {
+    return unavailable();
+  }
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -1035,6 +1135,9 @@ export default {
         : null;
 
     const url = new URL(request.url);
+    if (["/nextbatch/checkout", "/nextbatch/status", "/nextbatch/window"].includes(url.pathname)) {
+      return teacherOrder(request, env, url.pathname);
+    }
     if (request.method === "POST" && ["/provider-requests", "/create-checkout-session", "/neti-pot/leads"].includes(url.pathname)) {
       return jsonResponse(410, {
         error: "This offer is no longer available.",
@@ -1055,6 +1158,9 @@ export default {
       if (event.type === "checkout.session.completed") {
         // Retail orders are captured and confirmed by the hosted Stripe checkout.
         const checkout = event.data?.object;
+        if (checkout?.mode === "payment" && checkout.metadata?.channel === "teacher-preorder" && !checkout.metadata.provider_request_id) {
+          return jsonResponse(200, { received: true });
+        }
         const retailLink = checkout?.payment_link && checkout.mode === "payment"
           && checkout.metadata?.storefront === "neti-pot"
           && checkout.metadata.product_sku === INCLUDED_NETI_SKU
