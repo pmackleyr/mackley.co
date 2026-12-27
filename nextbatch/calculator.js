@@ -5,6 +5,9 @@
   const cost = Number(get("cost").value);
   const retail = Number(get("retail").value);
   const slider = get("sold");
+  const maxCheckout = Number(slider.max) - 1;
+  const bulk = get("large-order");
+  const address = get("bulk-address");
   const presets = document.querySelectorAll(".presets button");
   const form = get("interactive");
   const preorder = get("preorder");
@@ -25,7 +28,6 @@
     form.hidden = closed;
     get("closed").hidden = !closed;
     get("deadline").hidden = closed;
-    get("limit").hidden = closed || Number(slider.value) === 25;
     get("grace").hidden = now >= expiresAt;
     const two = (value) => String(Math.floor(value)).padStart(2, "0");
     get("clock").textContent = Math.floor(remaining / 86400) + "d " +
@@ -51,9 +53,14 @@
 
   function render() {
     const n = Number(slider.value);
-    const custom = n === 25;
-    get("count").textContent = custom ? "25+" : n;
-    slider.setAttribute("aria-valuetext", custom ? "More than 24 pots" : pots(n));
+    const custom = n > maxCheckout;
+    if (!custom) {
+      get("bulk-fallback").hidden = true;
+      address.removeAttribute("href");
+      address.textContent = "";
+    }
+    get("count").textContent = custom ? "26+" : n;
+    slider.setAttribute("aria-valuetext", custom ? "More than 25 pots" : pots(n));
     get("less").disabled = busy || n === 1;
     get("more").disabled = busy || custom;
     slider.disabled = busy;
@@ -62,14 +69,13 @@
       button.setAttribute("aria-pressed", String(Number(button.value) === n));
     }
 
-    get("label").textContent = custom ? "Orders over 24" : "You earn if all sell";
+    get("label").textContent = custom ? "Orders over 25" : "You earn if all sell";
     get("amount").textContent = custom ? "" : money(n * (retail - cost));
     get("math").textContent = custom
       ? "Let Mackley know how many pots you’d like for your studio."
       : money(n * retail) + " in sales − " + money(n * cost) + " in cost";
     for (const id of ["note", "contact", "details", "preorder"]) get(id).hidden = custom;
-    get("limit").hidden = custom || closed;
-    get("large-order").hidden = !custom;
+    bulk.hidden = !custom;
     get("contact").disabled = custom || busy;
     preorder.disabled = custom || busy;
     preorder.textContent = busy ? "Opening checkout…" : "Preorder " + pots(n) + " · " + money(n * cost);
@@ -99,11 +105,34 @@
     return result;
   }
 
+  bulk.addEventListener("click", async () => {
+    const quantity = Number(slider.value);
+    tick();
+    if (closed || quantity <= maxCheckout || busy) return;
+    bulk.disabled = true;
+    get("error").hidden = true;
+    try {
+      const result = await post("https://api.mackley.co/nextbatch/bulk-contact", { quantity });
+      if (closed || Number(slider.value) <= maxCheckout) return;
+      const subject = encodeURIComponent("Copper neti pots · 26 or more");
+      address.href = "mailto:" + result.email + "?subject=" + subject;
+      address.textContent = result.email;
+      get("bulk-fallback").hidden = false;
+      location.href = address.href;
+    } catch {
+      if (Number(slider.value) <= maxCheckout) return;
+      get("error").textContent = "We couldn’t open the email link. Please try again.";
+      get("error").hidden = false;
+    } finally {
+      bulk.disabled = false;
+    }
+  });
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const quantity = Number(slider.value);
     tick();
-    if (closed || busy || !Number.isInteger(quantity) || quantity < 1 || quantity > 24) return;
+    if (closed || busy || !Number.isInteger(quantity) || quantity < 1 || quantity > maxCheckout) return;
     const name = get("name").value.trim();
     const email = get("email").value.trim();
     if (!name || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
@@ -126,14 +155,13 @@
     } catch {
       busy = false;
       render();
-      get("error").textContent = "We couldn’t open Stripe. Please try again or email whoismackley@icloud.com.";
+      get("error").textContent = "We couldn’t open Stripe. Please try again.";
       get("error").hidden = false;
     }
   });
 
   async function verify(sessionId) {
     get("confirmation").hidden = false;
-    get("limit").hidden = true;
     get("retry").hidden = true;
     get("status-title").textContent = "Checking your payment…";
     get("status-body").textContent = "";
@@ -143,11 +171,11 @@
       if (result.paid !== true) throw new Error("Pending");
       get("status-title").textContent = "Thank you. Your preorder is paid.";
       get("status-body").textContent = "We’ve reserved " + pots(result.quantity) +
-        " from the next batch. We’ll email you the ship date.";
+        " from the next batch. We’ll email you the shipping quote and ship date for approval.";
       history.replaceState(null, "", location.pathname);
     } catch {
       get("status-title").textContent = "Payment not yet confirmed";
-      get("status-body").textContent = "Please check your email or contact us before placing another order.";
+      get("status-body").textContent = "Check your receipt or retry payment status before placing another order.";
       get("retry").hidden = false;
     }
   }
@@ -161,7 +189,7 @@
     return;
   }
   const previous = Number(query.get("quantity"));
-  if (Number.isInteger(previous) && previous >= 1 && previous <= 24) slider.value = previous;
+  if (Number.isInteger(previous) && previous >= 1 && previous <= maxCheckout) slider.value = previous;
   form.addEventListener("input", edited);
   get("less").addEventListener("click", () => { slider.stepDown(); edited(); });
   get("more").addEventListener("click", () => { slider.stepUp(); edited(); });

@@ -12,6 +12,8 @@
   --line: rgb(67 71 77 / 16%);
   --berry: #991747;
   --on-berry: #ffffff;
+  --field: #ffffffb3;
+  --button-hover: #7e103b;
   --glass: rgb(229 231 230 / 88%);
   --page:
     radial-gradient(at 12% 2%, #fbfaf5, transparent 62%),
@@ -33,6 +35,8 @@
     --line: rgb(245 235 232 / 18%);
     --berry: #f590b5;
     --on-berry: #24151c;
+    --field: #161518;
+    --button-hover: #ffadc9;
     --glass: rgb(27 26 28 / 94%);
     --page:
       radial-gradient(ellipse at 20% 12%, #302b29, transparent 60%),

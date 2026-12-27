@@ -1046,7 +1046,7 @@ async function teacherOrder(request, env, path) {
   const data = await request.json().catch(() => null);
   if (!data || typeof data !== "object") return reply(400, { error: "Invalid order." });
 
-  const validCount = (q) => Number.isInteger(q) && q >= 1 && q <= 24;
+  const validCount = (q) => Number.isInteger(q) && q >= 1 && q <= 25;
   const unit = 3000;
   const unavailable = () => reply(503, { error: "Stripe is temporarily unavailable. Please try again." });
   try {
@@ -1068,7 +1068,11 @@ async function teacherOrder(request, env, path) {
 
     if (now >= closesAt) return reply(410, { error: "This batch is closed." });
     const { name, email, quantity, requestId } = data;
-    if (!validCount(quantity)) return reply(400, { error: "Choose 1 to 24 pots." });
+    if (path === "/nextbatch/bulk-contact") {
+      if (!Number.isInteger(quantity) || quantity <= 25) return reply(400, { error: "Choose more than 25 pots." });
+      return reply(200, { email: "whoismackley@icloud.com" });
+    }
+    if (!validCount(quantity)) return reply(400, { error: "Choose 1 to 25 pots." });
     if (typeof name !== "string" || !name.trim() || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) {
       return reply(400, { error: "Enter your full name." });
     }
@@ -1131,7 +1135,7 @@ export default {
         : null;
 
     const url = new URL(request.url);
-    if (["/nextbatch/checkout", "/nextbatch/status", "/nextbatch/window"].includes(url.pathname)) {
+    if (["/nextbatch/checkout", "/nextbatch/status", "/nextbatch/window", "/nextbatch/bulk-contact"].includes(url.pathname)) {
       return teacherOrder(request, env, url.pathname);
     }
     if (request.method === "POST" && ["/provider-requests", "/create-checkout-session", "/neti-pot/leads"].includes(url.pathname)) {
