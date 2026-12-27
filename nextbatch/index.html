@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#e5e7e6" />
+  <title>Teacher Pricing | MACKLEY</title>
+  <meta name="description" content="MACKLEY copper neti pots for yoga teachers. See your earnings at $30 wholesale and $60 suggested retail, and request pots from the next batch." />
+  <link rel="canonical" href="https://mackley.co/nextbatch/" />
+  <meta property="og:title" content="Pure Copper Neti Pot · Teacher Pricing" />
+  <meta property="og:description" content="Earn $30 per pot at the suggested retail price. Calculate your studio’s earnings and request the next batch." />
+  <meta property="og:image" content="https://mackley.co/public/product/neti-front.jpg" />
+  <meta property="og:url" content="https://mackley.co/nextbatch/" />
+  <link rel="icon" href="/public/assets/favicon-inter-32.png" />
+  <link rel="preload" href="/nextbatch/fonts/dm-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/nextbatch/styles.css" />
+  <script defer src="/nextbatch/calculator.js"></script>
+</head>
+<body class="teachers">
+  <header class="teacher-header">
+    <span class="brand">MACKLEY</span>
+    <span>For yoga teachers</span>
+  </header>
+  <main>
+    <figure class="portrait">
+      <img src="/public/product/neti-front.jpg" width="1080" height="1440"
+        alt="A MACKLEY copper neti pot held in the sunlight" />
+      <figcaption>
+        <h1>Earn <span id="per-pot">$30</span><br />per pot.</h1>
+        <p>At the Bihar School of Yoga, I watched the older yogis begin each morning with a copper neti pot. — Parker</p>
+      </figcaption>
+    </figure>
+
+    <section class="calculator" aria-label="Teacher earnings calculator">
+      <h2>Pure Copper Neti Pot</h2>
+      <p class="spec">Hand-pressed · 400 mL · Towel included</p>
+      <dl class="pricing">
+        <div>
+          <dt>Your cost</dt>
+          <dd><data id="cost" value="30">$30</data></dd>
+        </div>
+        <div>
+          <dt>Suggested retail</dt>
+          <dd><data id="retail" value="60">$60</data></dd>
+        </div>
+      </dl>
+
+      <div id="interactive" hidden>
+        <div class="quantity">
+          <label for="sold">Pots sold</label>
+          <span id="count">4</span>
+        </div>
+        <div class="controls">
+          <button id="less" type="button" aria-label="One fewer pot">−</button>
+          <input type="range" id="sold" min="1" max="25" step="1" value="4" />
+          <button id="more" type="button" aria-label="One more pot">+</button>
+        </div>
+        <div class="presets" role="group" aria-label="Choose a quantity">
+          <button type="button" value="1">1</button>
+          <button type="button" value="4">4</button>
+          <button type="button" value="8">8</button>
+          <button type="button" value="12">12</button>
+          <button type="button" value="24">24</button>
+          <button type="button" value="25">25+</button>
+        </div>
+
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <p class="total"><span id="label"></span> <strong id="amount"></strong></p>
+          <p id="math"></p>
+        </div>
+        <p class="fine" id="note">Before shipping, taxes, fees and other expenses.</p>
+        <a class="buy" id="request"></a>
+      </div>
+      <noscript>
+        <p>At $60 retail, earn $120 on 4 pots, $240 on 8, $360 on 12 or $720 on 24, before expenses.</p>
+        <a class="buy" href="mailto:contact@mackley.co?subject=Copper%20neti%20pot%20pre-order">Request a pre-order</a>
+      </noscript>
+      <p class="direct">
+        <span id="limit">More than 24? </span><a id="bulk" href="mailto:contact@mackley.co?subject=Copper%20neti%20pots%20%E2%80%94%2025%2B">Email Parker directly</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
