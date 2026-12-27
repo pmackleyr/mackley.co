@@ -6,20 +6,23 @@ const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("the film, product, Bihar story, guide and note stay in order", () => {
   const copy = [
-    "MACKLEY means <strong>REVOLUTION</strong>.",
-    "From <strong>WHO</strong> you are inside,",
-    "to what <strong>YOU</strong> do outside.",
-    '<h2 class="what-title">What</h2>',
+    "Psalm 150:6",
+    '<p class="what-title">Jala neti</p>',
     '<h1 id="product-title">Pure Copper <em>Neti Pot</em></h1>',
-    "Where, When, Why",
-    "In the Bihar School of Yoga in Bihar, India",
-    "fill them with clean warm water, rinse each nostril",
-    "the most important habit that can change the trajectory of your life.",
+    "The first breath after the rinse",
+    "When I lived at the Bihar School of Yoga in India",
+    "Thence the covering of the inner light disappears.",
     '<h2 id="how-title">How</h2>',
     'id="ritual"',
     'id="faq"',
-    "Breath is life. Hari Om Tat Sat.",
-    "A note from <strong>Mackley</strong>"
+    'id="voices-title"',
+    "The breath we share",
+    "Genesis 2:7",
+    "The Buddha",
+    "British Medical Journal",
+    "Christian Bohr",
+    'id="mackley"',
+    "Hari Om Tat Sat,"
   ];
   let previous = -1;
   for (const text of copy) {
@@ -27,7 +30,10 @@ test("the film, product, Bihar story, guide and note stay in order", () => {
     assert.ok(position > previous, `Missing or out-of-order copy: ${text}`);
     previous = position;
   }
-  assert.equal(home.match(/aria-label="Show the [a-z]+ scene"/g).length, 3);
+  assert.equal(home.match(/aria-label="Show the [a-z]+"/g).length, 3);
+  assert.equal(home.match(/<figure class="voice">/g).length, 14);
+  assert.equal(home.match(/class="face mackley-face"/g).length, 2);
+  assert.doesNotMatch(home, /data-preview-buy|Private draft|noindex/);
   assert.doesNotMatch(home, /class="hook"|Start with your |<h[1-6][^>]*>Who<|<dialog/i);
   for (const link of home.matchAll(/href="#([^"]+)"/g)) {
     assert.equal(home.split(`id="${link[1]}"`).length, 2, `Missing or duplicate #${link[1]}`);
@@ -54,7 +60,7 @@ test("Watch how goes to the inline demonstration without starting playback", () 
 
 test("teacher preorders highlight earnings and public contact links reach Mackley", () => {
   const teacher = readFileSync(new URL("../batch03/index.html", import.meta.url), "utf8");
-  const passage = home.match(/You enter this world on a breath\..+?every breath you take in between\./)[0];
+  const passage = home.match(/What I love about it now.+?would otherwise have missed\./)[0];
   assert.ok(!teacher.includes(passage));
   assert.ok(teacher.includes("$20–$30"));
   assert.ok(teacher.includes('href="https://mackley.co/batch03/"'));
@@ -74,9 +80,11 @@ test("storefront pages load the shared theme and keep the copper photo off its w
   const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
   for (const page of [home, ...["404.html", "policies/index.html", "batch03/index.html"].map(read)]) {
     assert.match(page, /href="\/theme\.css\?v=[a-f0-9]+"/);
-    assert.match(page, /name="color-scheme" content="light dark"/);
+    assert.match(page, /name="color-scheme" content="only light"/);
   }
-  assert.match(read("theme.css"), /@media screen and \(prefers-color-scheme: dark\)/);
+  assert.match(read("theme.css"), /--page: #ffffff;/);
+  assert.match(read("styles.css"), /filter: url\("#pink-ink"\)/);
+  assert.doesNotMatch(read("theme.css"), /@media screen and \(prefers-color-scheme: dark\)/);
   assert.match(read("styles.css"), /\.copper img, \.copper::after\s*\{\s*clip-path: polygon\(/);
   assert.doesNotMatch(read("batch03/calculator.js"), /@icloud\.com|@mackley\.co/);
 });

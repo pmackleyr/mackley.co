@@ -19,24 +19,22 @@ test("checkout and photos remain usable without JavaScript", async ({ browser })
   }
 });
 
-test("three text sizes, aligned product copy and responsive navigation", async ({ page }) => {
+test("white canvas, aligned product copy and responsive navigation", async ({ page }) => {
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
-    const sizes = await page.locator("body *").evaluateAll(elements => elements
-      .filter(el => el.getClientRects().length && [...el.childNodes].some(node => node.nodeType === 3 && node.textContent.trim()))
-      .map(el => getComputedStyle(el).fontSize));
-    expect(new Set(sizes).size).toBe(3);
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
     const edges = await page.locator(".what-title, .offer, h1, .description, .specs").evaluateAll(elements =>
       elements.map(el => Math.round(el.getBoundingClientRect().left)));
     expect(edges).toHaveLength(5);
     expect(new Set(edges).size).toBe(1);
     expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBe(width);
     await expect(page.locator(".masthead nav a")).toHaveCount(6);
-    await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU"]);
-    await expect(page.locator(".note blockquote")).toBeVisible();
-    await expect(page.locator(".story a")).toHaveCount(0);
+    await expect(page.locator(".opening figcaption")).toHaveText("Psalm 150:6");
+    await expect(page.locator(".voice")).toHaveCount(14);
+    await expect(page.locator(".story .more-voices")).toHaveAttribute("href", "#breath");
   }
 });
 
@@ -60,10 +58,10 @@ test("one-time offer, packaging, price and terms agree", async ({ page }) => {
 
 test("film controls, keyboard FAQ and the Stripe handoff work", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Show the inside scene" }).click();
-  await expect(page.locator(".manifesto .show")).toHaveText("From WHO you are inside,");
-  await page.getByRole("button", { name: "Show the outside scene" }).click();
-  await expect(page.locator(".manifesto .show")).toHaveText("to what YOU do outside.");
+  await page.getByRole("button", { name: "Show the light" }).click();
+  await expect(page.getByRole("button", { name: "Show the light" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Show the yogi" }).click();
+  await expect(page.getByRole("button", { name: "Show the yogi" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".scene-controls button")).toHaveCount(3);
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "What" }).click();
   await expect(page).toHaveURL(/#what$/);
