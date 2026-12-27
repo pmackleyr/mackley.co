@@ -1081,7 +1081,6 @@ async function teacherOrder(request, env, path) {
     const params = new URLSearchParams({
       mode: "payment",
       customer_email: email,
-      integration_identifier: "mackley_teacher_xnqzvmpt",
       success_url: origin + "/nextbatch/?session_id={CHECKOUT_SESSION_ID}",
       cancel_url: origin + "/nextbatch/?quantity=" + quantity,
       "line_items[0][price_data][currency]": "usd",
@@ -1089,7 +1088,7 @@ async function teacherOrder(request, env, path) {
       "line_items[0][price_data][product]": "prod_TjrlBklHSKvSEf",
       "line_items[0][quantity]": String(quantity),
       "shipping_address_collection[allowed_countries][0]": "US",
-      "custom_text[submit][message]": "Preorder for the next batch. You pay now. We will email you the ship date. You can cancel before shipment at contact@mackley.co.",
+      "custom_text[submit][message]": "Preorder by January 10, 2027. Pay by 9 p.m. Mountain that evening. We’ll email you the ship date. To cancel before shipment, email whoismackley@icloud.com.",
       "payment_intent_data[description]": "MACKLEY teacher preorder - " + quantity + (quantity === 1 ? " pot" : " pots"),
       "payment_intent_data[receipt_email]": email
     });
@@ -1103,17 +1102,12 @@ async function teacherOrder(request, env, path) {
       params.set(prefix + "[product_sku]", INCLUDED_NETI_SKU);
       params.set(prefix + "[teacher_name]", name.trim());
     }
-    const result = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + env.STRIPE_SECRET_KEY,
-        "Stripe-Version": "2026-12-16.endive",
-        "Idempotency-Key": "teacher-" + requestId,
-        "Content-Type": "application/x-www-form-urlencoded"
-      },
-      body: params.toString()
-    });
-    if (!result.ok) return unavailable();
+    const result = await stripePost("checkout/sessions", params, env, "teacher-" + requestId);
+    if (!result.ok) {
+      const { error } = await result.json();
+      console.warn("teacher_checkout_failed", result.status, error?.type, error?.code, error?.param);
+      return unavailable();
+    }
     const session = await result.json();
     if (session.livemode !== true || !session.id?.startsWith("cs_live_") ||
         !session.url?.startsWith("https://checkout.stripe.com/c/pay/" + session.id)) return unavailable();
