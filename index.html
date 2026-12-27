@@ -23,12 +23,12 @@
   <link rel="preload" href="public/fonts/dm-sans-variable.woff2?v=212692a" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="public/fonts/mackley-cover.woff?v=212692a" as="font" type="font/woff" crossorigin />
   <link rel="stylesheet" href="/theme.css?v=ce03486942" />
-  <link rel="stylesheet" href="/styles.css?v=33a4bfc9b1" />
+  <link rel="stylesheet" href="/styles.css?v=103fbe2a7b" />
   <script defer src="/domain-redirect.js"></script>
-  <script defer src="/cinema.js?v=380be3a9d3"></script>
+  <script defer src="/cinema.js?v=1359861190"></script>
   <script defer src="/product-data.js?v=212692a"></script>
   <script defer src="/storefront.js?v=249ec9a76"></script>
-  <script defer src="/voices.js?v=4f0b179c23"></script>
+  <script defer src="/voices.js?v=74b20320b9"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Product","name":"Pure Copper Neti Pot","sku":"NETI-ORIGINAL","image":["https://mackley.co/public/product/neti-front.jpg","https://mackley.co/public/product/neti-top.jpg"],"description":"A hand-shaped, 400 mL pure copper neti pot with a microfiber towel.","brand":{"@type":"Brand","name":"MACKLEY"},"offers":{"@type":"Offer","url":"https://mackley.co/#pot","priceCurrency":"USD","price":"60.00"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is jala neti?","acceptedAnswer":{"@type":"Answer","text":"Jala neti is the yogic practice of rinsing your nose with salt water. A neti pot uses gravity to wash away dust, pollen and mucus."}},{"@type":"Question","name":"How do I use it?","acceptedAnswer":{"@type":"Answer","text":"Fill the clean pot with lukewarm saline. Lean over the sink, tilt your head sideways, and breathe through your mouth. Put the spout into the upper nostril and pour gently so the rinse flows out the lower one. Repeat on the other side. Ask a health professional how often to rinse for your needs."}},{"@type":"Question","name":"What water and salt should I use?","acceptedAnswer":{"@type":"Answer","text":"Use distilled or sterile water, or tap water you've boiled and cooled. Never use water straight from the tap. Use a measured nasal saline mix and follow its directions for how much water to use. Aim for a comfortable rinse. If it stings, check the mix and temperature rather than adding salt by feel."}},{"@type":"Question","name":"Is nasal rinsing right for everyone?","acceptedAnswer":{"@type":"Answer","text":"Do not rinse if your nose is fully blocked. Ask a health professional first if your immune system is weak, or before using it with a child. Stop and get medical advice if you have pain, nosebleeds, fever or headaches."}},{"@type":"Question","name":"Why copper?","acceptedAnswer":{"@type":"Answer","text":"I prefer pure copper to plastic or ceramic. Copper has a long association with healing in yogic tradition, and it's what the older yogis I met in Bihar used. Copper does not make tap water safe for nasal rinsing."}},{"@type":"Question","name":"How do I clean and dry it?","acceptedAnswer":{"@type":"Answer","text":"After each use, wash the pot with mild soap and safe water. Dry the outside with the included microfiber towel, then set the pot upside down until the inside is completely dry. Copper can darken naturally over time. A little lemon juice can brighten the outside, but it isn't needed for cleaning. Keep it out of the pot, rinse it off promptly, and dry with the towel."}},{"@type":"Question","name":"What comes in the box?","acceptedAnswer":{"@type":"Answer","text":"One 400 mL pure copper neti pot and one microfiber towel. Nasal saline mix is not included."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"$60 per pot. Tax, if any, is shown before you pay. One purchase, no subscription."}},{"@type":"Question","name":"Where do you ship, and can I return it?","acceptedAnswer":{"@type":"Answer","text":"We ship within the United States. If you have a question about a return, or if your pot arrives damaged, faulty, or different from your order, contact us."}}]}]}</script>
 </head>
 <body id="top">
@@ -52,14 +52,17 @@
         <video muted playsinline preload="none" poster="public/motion/surf.jpg"></video>
         <video muted playsinline preload="none"></video>
       </div>
-      <figure class="opening">
-        <blockquote>“Let every thing that hath <i>breath</i> praise the LORD.”</blockquote>
-        <figcaption><a href="https://www.biblegateway.com/passage/?search=Psalm+150%3A6&amp;version=KJV" target="_blank" rel="noopener">Psalm 150:6</a></figcaption>
-      </figure>
+      <div class="opening">
+        <p class="manifesto">
+          <span class="show">MACKLEY means <strong>REVOLUTION</strong>.</span>
+          <span>From <strong>WHO</strong> you are inside,</span>
+          <span>to what <strong>YOU</strong> do outside.</span>
+        </p>
+      </div>
       <div class="scene-controls" hidden>
-        <button type="button" aria-label="Show the surfer" aria-pressed="true"></button>
-        <button type="button" aria-label="Show the light" aria-pressed="false"></button>
-        <button type="button" aria-label="Show the yogi" aria-pressed="false"></button>
+        <button type="button" aria-label="Show the opening scene" aria-pressed="true"></button>
+        <button type="button" aria-label="Show the inside scene" aria-pressed="false"></button>
+        <button type="button" aria-label="Show the outside scene" aria-pressed="false"></button>
       </div>
       <button class="motion" type="button" aria-label="Pause film" hidden>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -71,7 +74,7 @@
 
     <section class="product" id="pot" aria-labelledby="product-title">
       <div class="product-layout" id="what">
-        <p class="what-title">Jala neti</p>
+        <h2 class="what-title">What</h2>
         <section class="mk-gallery" aria-roledescription="carousel" aria-label="Neti pot and packaging">
           <div class="mk-gallery__track" tabindex="0" aria-label="Product photographs. Swipe or press the left and right arrow keys.">
             <figure role="group" aria-label="1 of 6">
@@ -107,7 +110,7 @@
         </section>
         <div class="offer" id="buy">
           <h1 id="product-title">Pure Copper <em>Neti Pot</em></h1>
-          <p class="description">I use this hand-shaped pot to rinse my nose with warm saline each morning, just as the older yogis taught me in Bihar.</p>
+          <p class="description">Hand-shaped for <i>jala neti</i>, the morning ritual of rinsing your nose with warm saline.</p>
           <p class="specs">400 mL <span>·</span> Microfiber towel included</p>
           <div class="order">
             <div class="buy-bar">
@@ -128,15 +131,9 @@
       <div class="origin-layout" id="bihar">
         <img loading="lazy" src="public/product/neti-top.jpg" width="1080" height="1440" alt="A glimpse of the maker’s mark inside the copper pot" />
         <div class="story">
-          <h2 id="where">The first breath after the rinse</h2>
-          <p>When I lived at the Bihar School of Yoga in India, one of the first things I learned was <i>jala neti</i>. At <time id="when" datetime="04:00">4 a.m.</time>, out came the little copper pots and the salt from everyone’s toiletry bags.</p>
-          <p>What I love about it now is the moment after I’ve rinsed my nose and dried my face. For a few seconds, standing there at the sink, I’m aware of a breath I would otherwise have missed.</p>
-          <p id="why">In the <i>Yoga Sutras</i>, Patañjali describes how the breath grows long and subtle. Two verses later he writes,</p>
-          <figure class="sutra">
-            <blockquote>“Thence the covering of the inner light disappears.”</blockquote>
-            <figcaption><a href="https://seekhosanskritam.blogspot.com/p/patanjali-yog-sutra-chapter-2.html" target="_blank" rel="noopener">Yoga Sutras, II.52</a></figcaption>
-          </figure>
-          <p>I love the idea that the light is already there. I hear something of it, too, in <a class="more-voices" href="#breath">the way people pray</a>.</p>
+          <h2 id="where">Where, When, Why</h2>
+          <p>In the Bihar School of Yoga in Bihar, India, true yogis wake up each morning at <span id="when">4am</span>, grab a pinch of salt from their toiletry bag, sprinkle it into their pure copper neti pots, fill them with clean warm water, rinse each nostril, and breathe in the day.</p>
+          <p id="why">You enter this world on a breath. You leave when breathing stops. The shape of your life is determined by the shape of every breath you take in between. Jala neti, or the hygienic habit of rinsing your nose, is the very first kriya of yoga and the most important habit that can change the trajectory of your life.</p>
         </div>
       </div>
     </section>
@@ -146,7 +143,7 @@
       <figure class="demo" id="ritual">
         <video controls playsinline preload="none" poster="public/product/ritual/nasal-rinse-ritual-poster.jpg" width="720" height="1060" aria-label="Mackley demonstrates the morning ritual" aria-describedby="demo-description water-note">
           <source src="public/product/ritual/nasal-rinse-ritual.mp4" type="video/mp4" />
-          Your browser does not support video. See the step-by-step guide below.
+          <a href="public/product/ritual/nasal-rinse-ritual.mp4">Watch how</a>
         </video>
         <figcaption id="demo-description">Mackley’s morning ritual <span>0:22</span></figcaption>
       </figure>
@@ -192,7 +189,151 @@
       </div>
     </section>
 
+    <figure id="mackley" class="note" aria-label="A note from Mackley">
+      <blockquote>
+        <p>“Each pot is sourced by my friends from the Bihar School of Yoga in Bihar, India. It is hand-shaped from pure copper, so the finish varies slightly from one to the next.</p>
+        <p>You can go 3 months without food, 3 days without water, but just 3 minutes without air. Rinsing my nose each morning opens my nasal passages (sinuses) so I mechanistically pull in more air with each breath and breathe more slowly and deeply.</p>
+        <p>Breath is life. Hari Om Tat Sat.”</p>
+      </blockquote>
+      <figcaption>
+        <span class="face mackley-face" role="img" aria-label="Mackley"></span>
+        <span>A note from <strong>Mackley</strong></span>
+      </figcaption>
+    </figure>
+
+    <section id="breath" class="reader" aria-label="Passages on breath">
+      <div class="pages">
+        <figure class="voice">
+          <span class="face engraving face-0" role="img" aria-label="Illustration of Adam receiving breath"></span>
+          <blockquote>“And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life…”</blockquote>
+          <figcaption>
+            <a href="https://www.biblegateway.com/passage/?search=Genesis+2%3A7&amp;version=KJV" target="_blank" rel="noopener" title="Genesis 2:7 · King James Version">Genesis</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-1" role="img" aria-label="Illustration of the Buddha"></span>
+          <blockquote>“Always mindful, he breathes in; mindful he breathes out.”</blockquote>
+          <figcaption>
+            <a href="https://www.accesstoinsight.org/tipitaka/mn/mn.118.than.html" target="_blank" rel="noopener" title="Ānāpānasati Sutta · MN 118">The Buddha</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-4" role="img" aria-label="Illustration of a woman praying the rosary"></span>
+          <blockquote>“Both the Ave Maria and the yoga mantra had similar effects, slowing respiration to around 6/min…”</blockquote>
+          <figcaption>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC61046/" target="_blank" rel="noopener" title="Luciano Bernardi and colleagues · 2001">British Medical Journal</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-2" role="img" aria-label="Illustration of Elihu speaking to Job"></span>
+          <blockquote>“The spirit of God hath made me, and the breath of the Almighty hath given me life.”</blockquote>
+          <figcaption>
+            <a href="https://www.biblegateway.com/passage/?search=Job+33%3A4&amp;version=KJV" target="_blank" rel="noopener" title="Job 33:4 · King James Version">Elihu, Job 33:4</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-3" role="img" aria-label="Illustration of Svātmārāma"></span>
+          <blockquote>“When the breath moves, the mind moves. When the breath is without movement, the mind is without movement.”</blockquote>
+          <figcaption>
+            <a href="https://yogaeducationcollective.com/wp-content/uploads/2024/05/3-Overview-of-Pranayama-YETT24-Mod2.pdf#page=8" target="_blank" rel="noopener" title="Haṭha Yoga Pradīpikā · II.2">Svātmārāma</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-5" role="img" aria-label="Illustration of the prophet Ezekiel"></span>
+          <blockquote>“I will make breath enter you so you may come to life.”</blockquote>
+          <figcaption>
+            <a href="https://bible.usccb.org/bible/ezekiel/37" target="_blank" rel="noopener" title="Ezekiel 37:5 · The valley of dry bones">Ezekiel</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-8" role="img" aria-label="Illustration of Christian Bohr"></span>
+          <blockquote>“…carbon dioxide causes the oxygen binding of hemoglobin to decrease significantly at low partial pressure of oxygen.”</blockquote>
+          <figcaption>
+            <a href="https://www1.udel.edu/chem/white/C342/Bohr(1904).html" target="_blank" rel="noopener" title="With K. Hasselbalch and A. Krogh · 1904">Christian Bohr</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-9" role="img" aria-label="Illustration of Krishna"></span>
+          <blockquote>“Others offer as sacrifice the outgoing breath in the incoming, and the incoming in the outgoing…”</blockquote>
+          <figcaption>
+            <a href="https://vivechan.learngeeta.com/wp-content/uploads/vivechan_summaries/25-Nov/Sum-En-4%283_3%29-SR-L3May25-301125.pdf#page=9" target="_blank" rel="noopener" title="Bhagavad Gita · IV.29">Krishna</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-7" role="img" aria-label="Illustration of Jesus"></span>
+          <blockquote>“…he breathed on them, and saith unto them, Receive ye the Holy Ghost.”</blockquote>
+          <figcaption>
+            <a href="https://www.biblegateway.com/passage/?search=John+20%3A22&amp;version=KJV" target="_blank" rel="noopener" title="John 20:22 · King James Version">John 20:22</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-10" role="img" aria-label="Illustration of Guru Nanak"></span>
+          <blockquote>“With each and every breath, I dwell upon You; I shall never forget You.”</blockquote>
+          <figcaption>
+            <a href="https://www.srigranth.org/servlet/gurbani.gurbani?Action=Page&amp;Param=20&amp;g=0&amp;h=0&amp;k=&amp;p=0&amp;r=0&amp;t=1" target="_blank" rel="noopener" title="Guru Granth Sahib · Ang 20">Guru Nanak</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <svg class="face pattern" viewBox="0 0 100 100" role="img" aria-label="Eight-pointed geometric medallion" fill="none" stroke="currentColor" stroke-width="1.1">
+            <circle cx="50" cy="50" r="47" />
+            <circle cx="50" cy="50" r="44" />
+            <path transform="rotate(0 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
+            <path transform="rotate(22.5 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
+            <path transform="rotate(45 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
+            <path transform="rotate(67.5 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
+            <circle cx="50" cy="50" r="11" />
+          </svg>
+          <blockquote>“When I have fashioned him and breathed My spirit into him, bow down before him…”</blockquote>
+          <figcaption>
+            <a href="https://quran.com/al-hijr/29?translations=85" target="_blank" rel="noopener" title="Al-Ḥijr · 15:29">The Qur’an</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-11" role="img" aria-label="Illustration of the teacher Pippalāda"></span>
+          <blockquote>“As the spokes meet in the nave of a wheel, so are all things in the Breath established…”</blockquote>
+          <figcaption>
+            <a href="https://upanishads.org.in/u/prashna/p/2.6" target="_blank" rel="noopener" title="Praśna Upanishad · II.6">Pippalāda</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face engraving face-6" role="img" aria-label="Illustration of Patañjali"></span>
+          <blockquote>“Thence the covering of the inner light disappears.”</blockquote>
+          <figcaption>
+            <a href="https://seekhosanskritam.blogspot.com/p/patanjali-yog-sutra-chapter-2.html" target="_blank" rel="noopener" title="Yoga Sutras · II.52">Patañjali</a>
+          </figcaption>
+        </figure>
+        <figure class="voice">
+          <span class="face mackley-face" role="img" aria-label="Ink pink portrait of Mackley"></span>
+          <blockquote>“You can’t keep the breath you’ve been given. At some point you have to let it go, and only then can you receive another.”</blockquote>
+          <figcaption>
+            <a href="#mackley" title="A note from Mackley">Mackley</a>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="reader-tools" hidden>
+        <button type="button" class="back" aria-label="Previous passage">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4 7 10l6 6"/></svg>
+        </button>
+        <button type="button" class="rotation" aria-label="Pause slideshow">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path class="hold" d="M7 4v12M13 4v12"/><path class="run" d="M6 4 16 10 6 16Z"/></svg>
+        </button>
+        <button type="button" class="forward" aria-label="Next passage">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <span class="announcement" role="status" aria-atomic="true"></span>
+    </section>
   </main>
+
+  <footer class="footer">
+    <a class="brand" href="#top" aria-label="MACKLEY home">MACKLEY</a>
+    <nav aria-label="Footer">
+      <a href="#bihar">Our Story</a>
+      <a href="mailto:whoismackley@icloud.com">Contact</a>
+      <a href="/policies/#privacy">Privacy</a>
+      <a href="/policies/#terms">Terms</a>
+    </nav>
+  </footer>
 
   <svg width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
@@ -207,183 +348,5 @@
       </filter>
     </defs>
   </svg>
-  <footer class="closing">
-    <div class="footer">
-      <a class="brand" href="#top" aria-label="MACKLEY home">MACKLEY</a>
-      <nav aria-label="Footer">
-        <a href="#bihar">Our Story</a>
-        <a href="#breath">On Breath</a>
-        <a href="mailto:whoismackley@icloud.com">Contact</a>
-        <a href="/policies/#privacy">Privacy</a>
-        <a href="/policies/#terms">Terms</a>
-      </nav>
-    </div>
-    <section class="voices" id="breath" aria-labelledby="voices-title">
-      <div class="invitation">
-        <h2 id="voices-title">The breath we share</h2>
-        <p>I keep coming back to <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC61046/" target="_blank" rel="noopener">a study</a> in which 23 people recited the Hail Mary in Latin and, separately, a yoga mantra. Nobody told them how fast to go, yet both times their breathing settled into the same rhythm, about six breaths a minute.</p>
-        <p>When I read Genesis alongside the Buddha and the yogis, I get the feeling they’re all pointing to the same thing. You can feel it right now, just beneath your nose.</p>
-      </div>
-      <div class="reader" role="region" aria-label="Passages on breath" tabindex="0">
-        <div class="pages">
-          <figure class="voice">
-            <span class="face engraving face-0" role="img" aria-label="Illustration of Adam receiving breath"></span>
-            <blockquote>“And the LORD God formed man of the dust of the ground, and breathed into his nostrils the breath of life…”</blockquote>
-            <figcaption>
-              <strong>Genesis</strong>
-              <a href="https://www.biblegateway.com/passage/?search=Genesis+2%3A7&amp;version=KJV" target="_blank" rel="noopener">Genesis 2:7 · King James Version <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-1" role="img" aria-label="Illustration of the Buddha"></span>
-            <blockquote>“Always mindful, he breathes in; mindful he breathes out.”</blockquote>
-            <figcaption>
-              <strong>The Buddha</strong>
-              <a href="https://www.accesstoinsight.org/tipitaka/mn/mn.118.than.html" target="_blank" rel="noopener">Ānāpānasati Sutta · MN 118 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-4" role="img" aria-label="Illustration of a woman praying the rosary"></span>
-            <blockquote>“Both the Ave Maria and the yoga mantra had similar effects, slowing respiration to around 6/min…”</blockquote>
-            <figcaption>
-              <strong>British Medical Journal</strong>
-              <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC61046/" target="_blank" rel="noopener">Luciano Bernardi and colleagues · 2001 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-2" role="img" aria-label="Illustration of Elihu speaking to Job"></span>
-            <blockquote>“The spirit of God hath made me, and the breath of the Almighty hath given me life.”</blockquote>
-            <figcaption>
-              <strong>Elihu</strong>
-              <a href="https://www.biblegateway.com/passage/?search=Job+33%3A4&amp;version=KJV" target="_blank" rel="noopener">Job 33:4 · King James Version <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-3" role="img" aria-label="Illustration of Svātmārāma"></span>
-            <blockquote>“When the breath moves, the mind moves. When the breath is without movement, the mind is without movement.”</blockquote>
-            <figcaption>
-              <strong>Svātmārāma</strong>
-              <a href="https://yogaeducationcollective.com/wp-content/uploads/2024/05/3-Overview-of-Pranayama-YETT24-Mod2.pdf#page=8" target="_blank" rel="noopener">Haṭha Yoga Pradīpikā · II.2 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-5" role="img" aria-label="Illustration of the prophet Ezekiel"></span>
-            <blockquote>“I will make breath enter you so you may come to life.”</blockquote>
-            <figcaption>
-              <strong>Ezekiel</strong>
-              <a href="https://bible.usccb.org/bible/ezekiel/37" target="_blank" rel="noopener">Ezekiel 37:5 · The valley of dry bones <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-8" role="img" aria-label="Illustration of Christian Bohr"></span>
-            <blockquote>“…carbon dioxide causes the oxygen binding of hemoglobin to decrease significantly at low partial pressure of oxygen.”</blockquote>
-            <figcaption>
-              <strong>Christian Bohr</strong>
-              <a href="https://www1.udel.edu/chem/white/C342/Bohr(1904).html" target="_blank" rel="noopener">With K. Hasselbalch and A. Krogh · 1904 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-            <p class="gloss">The Bohr effect helps your blood release oxygen in working muscles as carbon dioxide builds up.</p>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-9" role="img" aria-label="Illustration of Krishna"></span>
-            <blockquote>“Others offer as sacrifice the outgoing breath in the incoming, and the incoming in the outgoing…”</blockquote>
-            <figcaption>
-              <strong>Krishna</strong>
-              <a href="https://vivechan.learngeeta.com/wp-content/uploads/vivechan_summaries/25-Nov/Sum-En-4%283_3%29-SR-L3May25-301125.pdf#page=9" target="_blank" rel="noopener">Bhagavad Gita · IV.29 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-7" role="img" aria-label="Illustration of Jesus"></span>
-            <blockquote>“…he breathed on them, and saith unto them, Receive ye the Holy Ghost.”</blockquote>
-            <figcaption>
-              <strong>Jesus and the disciples</strong>
-              <a href="https://www.biblegateway.com/passage/?search=John+20%3A22&amp;version=KJV" target="_blank" rel="noopener">John 20:22 · King James Version <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-10" role="img" aria-label="Illustration of Guru Nanak"></span>
-            <blockquote>“With each and every breath, I dwell upon You; I shall never forget You.”</blockquote>
-            <figcaption>
-              <strong>Guru Nanak</strong>
-              <a href="https://www.srigranth.org/servlet/gurbani.gurbani?Action=Page&amp;Param=20&amp;g=0&amp;h=0&amp;k=&amp;p=0&amp;r=0&amp;t=1" target="_blank" rel="noopener">Guru Granth Sahib · Ang 20 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <svg class="face pattern" viewBox="0 0 100 100" role="img" aria-label="Eight-pointed geometric medallion" fill="none" stroke="currentColor" stroke-width="1.1">
-              <circle cx="50" cy="50" r="47" />
-              <circle cx="50" cy="50" r="44" />
-              <path transform="rotate(0 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
-              <path transform="rotate(22.5 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
-              <path transform="rotate(45 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
-              <path transform="rotate(67.5 50 50)" d="M50 7 62 38 93 50 62 62 50 93 38 62 7 50 38 38Z" />
-              <circle cx="50" cy="50" r="11" />
-            </svg>
-            <blockquote>“When I have fashioned him and breathed My spirit into him, bow down before him…”</blockquote>
-            <figcaption>
-              <strong>The Qur’an</strong>
-              <a href="https://quran.com/al-hijr/29?translations=85" target="_blank" rel="noopener">Al-Ḥijr · 15:29 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-11" role="img" aria-label="Illustration of the teacher Pippalāda"></span>
-            <blockquote>“As the spokes meet in the nave of a wheel, so are all things in the Breath established…”</blockquote>
-            <figcaption>
-              <strong>Pippalāda</strong>
-              <a href="https://upanishads.org.in/u/prashna/p/2.6" target="_blank" rel="noopener">Praśna Upanishad · II.6 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face engraving face-6" role="img" aria-label="Illustration of Patañjali"></span>
-            <blockquote>“Thence the covering of the inner light disappears.”</blockquote>
-            <figcaption>
-              <strong>Patañjali</strong>
-              <a href="https://seekhosanskritam.blogspot.com/p/patanjali-yog-sutra-chapter-2.html" target="_blank" rel="noopener">Yoga Sutras · II.52 <span aria-hidden="true">↗</span></a>
-            </figcaption>
-          </figure>
-          <figure class="voice">
-            <span class="face mackley-face" role="img" aria-label="Ink pink portrait of Mackley"></span>
-            <blockquote>“You can’t keep the breath you’ve been given. At some point you have to let it go, and only then can you receive another.”</blockquote>
-            <figcaption>
-              <strong>Mackley</strong>
-              <a href="#mackley">On receiving and letting go <span aria-hidden="true">↓</span></a>
-            </figcaption>
-          </figure>
-        </div>
-        <div class="reader-tools" hidden>
-          <div class="turns">
-            <button type="button" class="back" aria-label="Previous passage">
-              <svg viewBox="0 0 32 20" aria-hidden="true"><path d="M10 2 2 10l8 8M2 10h28"/></svg>
-            </button>
-            <span class="position" aria-hidden="true">01 / 14</span>
-            <button type="button" class="forward" aria-label="Next passage">
-              <svg viewBox="0 0 32 20" aria-hidden="true"><path d="m22 2 8 8-8 8M30 10H2"/></svg>
-            </button>
-          </div>
-          <button type="button" class="rotation">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="hold" d="M4 2h3v12H4zm6 0h3v12h-3z"/><path class="run" d="M4 2 14 8 4 14Z"/></svg>
-            <span>Pause</span>
-          </button>
-          <button type="button" class="read-all" aria-expanded="false">Read all</button>
-        </div>
-        <span class="announcement" role="status" aria-atomic="true"></span>
-      </div>
-    </section>
-
-    <section class="letter" id="mackley" aria-label="A note from Mackley">
-      <p>My friends at the ashram helped me find these copper pots. It’s a funny thing to send someone in the mail, a little piece of your morning. I hope you enjoy it as much as I do.</p>
-      <a class="signature" href="mailto:whoismackley@icloud.com" aria-label="Email Mackley">
-        <span class="face mackley-face" role="img" aria-label="Ink pink portrait of Mackley"></span>
-        <span>Hari Om Tat Sat,
-          <svg viewBox="0 0 224 82" role="img" aria-label="Mackley">
-            <title>Mackley</title>
-            <g transform="rotate(-5 110 41)" stroke="currentColor" fill="none" stroke-width="2.35" stroke-linejoin="round" stroke-linecap="round">
-              <path d="M5 49C14 45 31 14 34 11C37 8 19 63 18 60C17 55 57 3 54 14L42 51C54 32 77 4 75 13C72 24 52 61 67 52L77 43" />
-              <path d="M90 39C86 32 71 48 75 52C79 55 91 38 92 37C91 42 84 55 94 49L102 42M111 39C112 31 96 44 99 49C102 55 114 46 120 40C131 30 145 6 138 12C132 14 119 42 115 53C124 40 134 33 134 37C134 40 127 43 124 44C129 51 132 52 140 44C150 34 166 8 160 11C156 13 132 57 145 49C151 46 166 37 163 36C159 33 147 50 158 50C166 50 174 40 176 37C174 41 168 54 177 48L190 36C187 44 173 78 162 71C153 65 190 48 216 41" />
-              <path stroke-width="1.25" d="M44 66Q134 51 207 55"/>
-            </g>
-          </svg>
-        </span>
-      </a>
-    </section>
-  </footer>
 </body>
 </html>

@@ -1,16 +1,14 @@
 (() => {
   const reader = document.querySelector(".reader");
+  if (!reader) return;
   const pages = reader.querySelector(".pages");
   const slides = Array.from(pages.children);
   const controls = reader.querySelector(".reader-tools");
   const play = reader.querySelector(".rotation");
-  const toggle = reader.querySelector(".read-all");
   const status = reader.querySelector(".announcement");
-  const number = reader.querySelector(".position");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let index = 0;
   let paused = reduce.matches;
-  let showingAll = false;
   let visible = false;
   let timer;
   let touch = null;
@@ -26,26 +24,22 @@
   function schedule() {
     clearTimeout(timer);
     play.classList.toggle("paused", paused);
-    play.querySelector("span").textContent = paused ? "Play" : "Pause";
     play.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
-    if (paused || !visible || document.hidden || showingAll || touch) return;
+    if (paused || !visible || document.hidden || touch) return;
     const words = slides[index].textContent.trim().split(/\s+/).length;
     timer = setTimeout(() => turn(1), Math.max(8800, 3500 + words * 320));
   }
 
   function paint(announce) {
     slides.forEach((slide, i) => {
-      if (showingAll || index === i) slide.removeAttribute("aria-hidden");
-      else slide.setAttribute("aria-hidden", "true");
+      slide.setAttribute("aria-hidden", String(index !== i));
     });
     const active = slides[index];
-    number.textContent = String(index + 1).padStart(2, "0") + " / " + slides.length;
-    status.textContent = announce ? number.textContent + ". " + active.innerText : "";
+    status.textContent = announce ? active.innerText : "";
     schedule();
   }
 
   function turn(step, manual = false) {
-    if (showingAll) return;
     if (manual) paused = true;
     const last = slides[index];
     index = (index + step + slides.length) % slides.length;
@@ -53,13 +47,13 @@
     if (reduce.matches || !last.animate) return;
     const direction = Math.sign(step);
     slides.forEach((slide) => slide.getAnimations().forEach((a) => a.cancel()));
-    const settings = { duration: 620, easing: "cubic-bezier(.22,.7,.2,1)" };
+    const settings = { duration: 420, easing: "cubic-bezier(.22,.7,.2,1)" };
     last.animate([
       { visibility: "visible", transform: "translateX(0)", opacity: 1 },
-      { visibility: "visible", transform: "translateX(" + (-direction * 80) + "%)", opacity: 0 }
+      { visibility: "visible", transform: "translateX(" + (-direction * 14) + "px)", opacity: 0 }
     ], settings);
     slides[index].animate([
-      { transform: "translateX(" + (direction * 80) + "%)", opacity: 0 },
+      { transform: "translateX(" + (direction * 14) + "px)", opacity: 0 },
       { transform: "translateX(0)", opacity: 1 }
     ], settings);
   }
@@ -71,10 +65,12 @@
     schedule();
   });
   reader.addEventListener("keydown", (event) => {
-    if (showingAll || event.altKey || event.metaKey || event.ctrlKey) return;
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
       event.preventDefault();
-      if (pages.contains(event.target)) reader.focus({ preventScroll: true });
+      if (pages.contains(event.target)) {
+        reader.querySelector(event.key === "ArrowRight" ? ".forward" : ".back").focus({ preventScroll: true });
+      }
       turn(event.key === "ArrowRight" ? 1 : -1, true);
     }
   });
@@ -85,7 +81,7 @@
     }
   });
   pages.addEventListener("touchstart", (event) => {
-    if (showingAll || event.touches.length !== 1) return;
+    if (event.touches.length !== 1) return;
     touch = event.touches[0];
     schedule();
   }, { passive: true });
@@ -98,23 +94,11 @@
     else schedule();
   }, { passive: true });
   pages.addEventListener("touchcancel", () => { touch = null; schedule(); });
-  toggle.addEventListener("click", () => {
-    showingAll = !showingAll;
-    paused = true;
-    slides.forEach((slide) => slide.getAnimations?.().forEach((a) => a.cancel()));
-    reader.classList.toggle("moving", !showingAll);
-    toggle.setAttribute("aria-expanded", String(showingAll));
-    toggle.textContent = showingAll ? "Back to slideshow" : "Read all";
-    paint(false);
-    reader.focus({ preventScroll: true });
-    reader.scrollIntoView({ block: "start", behavior: "instant" });
-  });
   reduce.addEventListener("change", () => {
     if (reduce.matches) paused = true;
     schedule();
   });
   document.addEventListener("visibilitychange", schedule);
-  reader.classList.add("moving");
   controls.hidden = false;
   paint(false);
   new IntersectionObserver(([entry]) => {

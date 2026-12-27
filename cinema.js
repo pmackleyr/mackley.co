@@ -1,11 +1,17 @@
 (() => {
   const cinema = document.querySelector(".cinema");
   const videos = [...cinema.querySelectorAll("video")];
+  const lines = [...cinema.querySelectorAll(".manifesto span")];
   const control = cinema.querySelector(".motion");
   const navigation = cinema.querySelector(".scene-controls");
   const buttons = [...navigation.children];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const scenes = ["surf", "chamber", "yogi"];
+  const scenes = [
+    ["surf", "revolution/american", "revolution/march", "revolution/woodstock", "revolution/wall"],
+    ["chamber", "heart", "brain"],
+    ["yogi", "astronaut", "surf"]
+  ];
+  let sequence = 0;
   let index = 0;
   let active = 0;
   let visible = false;
@@ -13,6 +19,7 @@
   let fallbackTimer;
 
   function advance() {
+    if (index === scenes.length - 1) sequence++;
     show((index + 1) % scenes.length);
   }
 
@@ -40,13 +47,14 @@
     videos[active].classList.remove("on");
     index = next;
     active = 1 - active;
-    const clip = scenes[index];
+    const clip = scenes[index][sequence % scenes[index].length];
     const current = videos[active];
     current.removeAttribute("src");
     current.poster = "public/motion/" + clip + ".jpg";
     current.dataset.src = "public/motion/" + clip + ".mp4";
     current.load();
     current.classList.add("on");
+    lines.forEach((line, i) => line.classList.toggle("show", i === index));
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
     update();
   }
