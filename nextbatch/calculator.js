@@ -28,23 +28,23 @@
     get("label").textContent = custom ? "Orders over 24" : "You earn";
     get("amount").textContent = custom ? "" : money(n * (retail - cost));
     get("math").textContent = custom
-      ? "Let Parker know how many pots you’d like for your studio."
+      ? "Let Mackley know how many pots you’d like for your studio."
       : money(n * retail) + " in sales − " + money(n * cost) + " in cost";
     get("note").hidden = custom;
     get("limit").hidden = custom;
 
     if (custom) {
       request.href = bulk.href;
-      request.textContent = "Email Parker directly";
+      request.textContent = "Email Mackley directly";
       bulk.textContent = address.slice("mailto:".length);
     } else {
       const subject = "MACKLEY pre-order · " + pots;
-      const body = "Hi Parker,\r\n\r\nI’d like to pre-order " + n + " copper neti " +
+      const body = "Hi Mackley,\r\n\r\nI’d like to pre-order " + n + " copper neti " +
         (n === 1 ? "pot" : "pots") + " at " + money(cost) + " each from the next batch. " +
         "Please send the shipping estimate, ship date and payment link.\r\n\r\nThank you!";
       request.href = address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      request.textContent = "Request " + pots + " by email";
-      bulk.textContent = "Email Parker directly";
+      request.textContent = "Preorder " + pots + " by email";
+      bulk.textContent = "Email Mackley directly";
     }
   }
 
