@@ -1087,8 +1087,8 @@ async function teacherOrder(request, env, path) {
     const params = new URLSearchParams({
       mode: "payment",
       customer_email: email,
-      success_url: origin + "/nextbatch/?session_id={CHECKOUT_SESSION_ID}",
-      cancel_url: origin + "/nextbatch/?quantity=" + quantity,
+      success_url: origin + "/batch03/?session_id={CHECKOUT_SESSION_ID}",
+      cancel_url: origin + "/batch03/?quantity=" + quantity,
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(unit),
       "line_items[0][price_data][product]": "prod_TjrlBklHSKvSEf",
