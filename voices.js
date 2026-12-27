@@ -11,13 +11,6 @@
   const groups = readers.map(() => []);
   slides.forEach((slide, i) => groups[i % groups.length].push(slide));
 
-  // Keep Mackley's short passage away from his permanent signature.
-  const closing = groups[1];
-  const self = closing?.findIndex(slide => slide.querySelector(".mackley-face"));
-  if (self >= 0) {
-    const swap = Math.floor(Math.random() * groups[0].length);
-    [groups[0][swap], closing[self]] = [closing[self], groups[0][swap]];
-  }
   readers.forEach((reader, i) => {
     reader.querySelector(".pages").replaceChildren(...groups[i]);
     start(reader);
@@ -29,6 +22,7 @@
     const controls = reader.querySelector(".reader-tools");
     const play = reader.querySelector(".rotation");
     const status = reader.querySelector(".announcement");
+    const noteButton = reader.querySelector("[aria-controls='mackley']");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let index = 0;
     let paused = reduce.matches;
@@ -41,7 +35,7 @@
       play.classList.toggle("paused", paused);
       play.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
       if (paused || !visible || document.hidden || touch) return;
-      const words = slides[index].textContent.trim().split(/\s+/).length;
+      const words = slides[index].innerText.trim().split(/\s+/).length;
       timer = setTimeout(() => turn(1), Math.max(8800, 3500 + words * 320));
     }
 
@@ -54,19 +48,30 @@
       schedule();
     }
 
+    // The full note replaces the short quote in the same slide.
+    function showNote(open) {
+      if (!noteButton) return;
+      noteButton.setAttribute("aria-expanded", String(open));
+      noteButton.title = open ? "Show short quote" : "Read Mackley’s full note";
+      reader.querySelector("#mackley").hidden = !open;
+      reader.querySelector(".excerpt").hidden = open;
+    }
+
+    noteButton?.addEventListener("click", () => {
+      paused = true;
+      showNote(noteButton.getAttribute("aria-expanded") !== "true");
+      schedule();
+    });
+
     function turn(step, manual = false) {
       if (manual) paused = true;
-      const last = slides[index];
+      showNote(false);
       index = (index + step + slides.length) % slides.length;
       paint(manual);
-      if (reduce.matches || !last.animate) return;
+      if (reduce.matches || !slides[index].animate) return;
       const direction = Math.sign(step);
       slides.forEach((slide) => slide.getAnimations().forEach((a) => a.cancel()));
       const settings = { duration: 420, easing: "cubic-bezier(.22,.7,.2,1)" };
-      last.animate([
-        { visibility: "visible", transform: "translateX(0)", opacity: 1 },
-        { visibility: "visible", transform: "translateX(" + (-direction * 14) + "px)", opacity: 0 }
-      ], settings);
       slides[index].animate([
         { transform: "translateX(" + (direction * 14) + "px)", opacity: 0 },
         { transform: "translateX(0)", opacity: 1 }
