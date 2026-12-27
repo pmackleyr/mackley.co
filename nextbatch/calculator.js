@@ -126,7 +126,7 @@
     } catch {
       busy = false;
       render();
-      get("error").textContent = "We couldn’t open Stripe. Please try again or email contact@mackley.co.";
+      get("error").textContent = "We couldn’t open Stripe. Please try again or email whoismackley@icloud.com.";
       get("error").hidden = false;
     }
   });
