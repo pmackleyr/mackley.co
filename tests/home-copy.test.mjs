@@ -6,23 +6,20 @@ const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
 test("the film, product, Bihar story, guide and note stay in order", () => {
   const copy = [
-    "Psalm 150:6",
-    '<p class="what-title">Jala neti</p>',
+    "MACKLEY means <strong>REVOLUTION</strong>.",
+    "From <strong>WHO</strong> you are inside,",
+    "to what <strong>YOU</strong> do outside.",
+    '<h2 class="what-title">What</h2>',
     '<h1 id="product-title">Pure Copper <em>Neti Pot</em></h1>',
-    "The first breath after the rinse",
-    "When I lived at the Bihar School of Yoga in India",
-    "Thence the covering of the inner light disappears.",
+    "Where, When, Why",
+    "In the Bihar School of Yoga in Bihar, India",
+    "fill them with clean warm water, rinse each nostril",
+    "the most important habit that can change the trajectory of your life.",
     '<h2 id="how-title">How</h2>',
     'id="ritual"',
     'id="faq"',
-    'id="voices-title"',
-    "The breath we share",
-    "Genesis 2:7",
-    "The Buddha",
-    "British Medical Journal",
-    "Christian Bohr",
-    'id="mackley"',
-    "Hari Om Tat Sat,"
+    "Breath is life. Hari Om Tat Sat.",
+    "A note from <strong>Mackley</strong>"
   ];
   let previous = -1;
   for (const text of copy) {
@@ -30,10 +27,7 @@ test("the film, product, Bihar story, guide and note stay in order", () => {
     assert.ok(position > previous, `Missing or out-of-order copy: ${text}`);
     previous = position;
   }
-  assert.equal(home.match(/aria-label="Show the [a-z]+"/g).length, 3);
-  assert.equal(home.match(/<figure class="voice">/g).length, 14);
-  assert.equal(home.match(/class="face mackley-face"/g).length, 2);
-  assert.doesNotMatch(home, /data-preview-buy|Private draft|noindex/);
+  assert.equal(home.match(/aria-label="Show the [a-z]+ scene"/g).length, 3);
   assert.doesNotMatch(home, /class="hook"|Start with your |<h[1-6][^>]*>Who<|<dialog/i);
   for (const link of home.matchAll(/href="#([^"]+)"/g)) {
     assert.equal(home.split(`id="${link[1]}"`).length, 2, `Missing or duplicate #${link[1]}`);
@@ -60,7 +54,7 @@ test("Watch how goes to the inline demonstration without starting playback", () 
 
 test("teacher preorders highlight earnings and public contact links reach Mackley", () => {
   const teacher = readFileSync(new URL("../batch03/index.html", import.meta.url), "utf8");
-  const passage = home.match(/What I love about it now.+?would otherwise have missed\./)[0];
+  const passage = home.match(/You enter this world on a breath\..+?every breath you take in between\./)[0];
   assert.ok(!teacher.includes(passage));
   assert.ok(teacher.includes("$20–$30"));
   assert.ok(teacher.includes('href="https://mackley.co/batch03/"'));
@@ -73,6 +67,15 @@ test("teacher preorders highlight earnings and public contact links reach Mackle
     readFileSync(new URL("../" + file, import.meta.url), "utf8"))]) {
     assert.ok(page.includes("mailto:whoismackley@icloud.com"));
     assert.doesNotMatch(page, /contact@mackley\.co/);
+  }
+});
+
+test("the original note precedes the compact passage carousel", () => {
+  assert.ok(home.indexOf('class="reader"') > home.indexOf("A note from <strong>Mackley</strong>"));
+  assert.equal(home.match(/<figure class="voice">/g).length, 14);
+  assert.doesNotMatch(home, /The breath we share|data-preview-buy|Private draft|noindex/);
+  for (const voice of home.matchAll(/<figure class="voice">([^]*?)<\/figure>/g)) {
+    assert.match(voice[1], /class="face [^]*?<blockquote>[^]*?<figcaption>\s*<a href=/);
   }
 });
 

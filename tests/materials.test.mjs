@@ -11,12 +11,13 @@ test("film and poster share grayscale without desaturating the product", () => {
   assert.doesNotMatch(css, /\.mk-gallery[^{}]*\{[^}]*grayscale/);
 });
 
-test("shared storefront sizes and responsive quotation typography", () => {
+test("the film and storefront use only three responsive sizes", () => {
   const sizes = [...css.matchAll(/--type-([a-z]+): clamp\(/g)].map(match => match[1]);
   assert.deepEqual(sizes, ["text", "lead", "display"]);
-  assert.match(css, /h1 \{ font-size: var\(--type-display\)/);
-  assert.match(css, /\.voice blockquote \{[^}]*clamp\([^}]*var\(--serif\)/);
-  assert.match(css, /\.opening blockquote, \.sutra blockquote \{[^}]*clamp\(/);
+  assert.match(css, /h1, \.manifesto \{ font-size: var\(--type-display\)/);
+  for (const [, value] of css.matchAll(/\bfont-size:\s*([^;]+)/g)) {
+    assert.match(value, /^(inherit|var\(--type-(text|lead|display)\))$/);
+  }
 });
 
 test("navigation has an opaque high-contrast fallback and motion can be reduced", () => {
