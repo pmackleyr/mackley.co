@@ -41,12 +41,13 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     await expect(page.locator(".footer nav a")).toHaveText(["Contact", "Privacy", "Terms"]);
     for (const section of [".story .reader", "#breath"]) {
       const reader = page.locator(section);
-      await expect(reader.locator(".voice")).toHaveCount(7);
+      await expect(reader.locator(".voice")).toHaveCount(14);
       await expect(reader.locator(".face:visible")).toHaveCount(1);
+      await expect(reader.locator(".face:visible")).toHaveCSS("width", width <= 600 ? "54px" : "60px");
       await expect(reader.locator("blockquote:visible")).toHaveCount(1);
       await expect(reader.locator("blockquote:visible")).toHaveCSS("color", "rgb(153, 23, 71)");
     }
-    expect(new Set(await page.locator(".voice blockquote").allTextContents()).size).toBe(14);
+    expect(new Set(await page.locator(".voice blockquote").allTextContents()).size).toBe(28);
   }
 });
 

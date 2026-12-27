@@ -69,7 +69,7 @@ test("teacher preorders highlight earnings and public contact links reach Mackle
   }
 });
 
-test("the story and footer share fourteen unique passages", () => {
+test("the story and footer share twenty-eight unique passages", () => {
   const readers = [...home.matchAll(/<section id="([^"]+)" class="reader"[^>]*>([^]*?)<\/section>/g)];
   assert.deepEqual(readers.map(match => match[1]), ["story-breath", "breath"]);
   assert.match(home, /<p id="why">[^]*?<\/p>\s*<section id="story-breath"/);
@@ -78,11 +78,15 @@ test("the story and footer share fourteen unique passages", () => {
   assert.equal(home.match(/class="face mackley-face"/g).length, 1);
   assert.match(readFileSync(new URL("../styles.css", import.meta.url), "utf8"), /\.voice blockquote \{[^}]*color: var\(--berry\)/);
   for (const [, , group] of readers) {
-    assert.equal(group.match(/class="voice"/g).length, 7);
+    assert.equal(group.match(/class="voice"/g).length, 14);
     assert.equal(group.match(/class="reader-tools"/g).length, 1);
   }
-  assert.equal(new Set([...home.matchAll(/<blockquote>\s*(?:<p class="excerpt">)?(“.+?”)/g)].map(m => m[1])).size, 14);
-  assert.equal(home.match(/<figure class="voice">/g).length, 14);
+  assert.equal(new Set([...home.matchAll(/<blockquote>\s*(?:<p class="excerpt">)?(“.+?”)/g)].map(m => m[1])).size, 28);
+  assert.equal(home.match(/<figure class="voice">/g).length, 28);
+  const portraits = [...home.matchAll(/class="face ([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(portraits).size, 28);
+  const profiles = [...home.matchAll(/<figure class="voice">[^]*?<figcaption>\s*<(?:a|button) [^>]+>([^]*?)<\/(?:a|button)>/g)];
+  assert.equal(new Set(profiles.map(m => m[1])).size, 28);
   assert.doesNotMatch(home, /The breath we share|data-preview-buy|Private draft|noindex/);
   for (const voice of home.matchAll(/<figure class="voice">([^]*?)<\/figure>/g)) {
     assert.match(voice[1], /class="face [^]*?<blockquote>[^]*?<figcaption>\s*<(?:a href=|button type=)/);
