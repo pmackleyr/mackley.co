@@ -1046,8 +1046,8 @@ async function teacherOrder(request, env, path) {
   const data = await request.json().catch(() => null);
   if (!data || typeof data !== "object") return reply(400, { error: "Invalid order." });
 
-  const validCount = (q) => Number.isInteger(q) && q >= 1 && q <= 25;
-  const unit = 3000;
+  const validCount = (q) => Number.isInteger(q) && q >= 1 && q <= 24;
+  const unitCents = (q) => 4000 - Math.max(0, q - 4) * 50;
   const unavailable = () => reply(503, { error: "Stripe is temporarily unavailable. Please try again." });
   try {
     if (path === "/nextbatch/status") {
@@ -1060,7 +1060,7 @@ async function teacherOrder(request, env, path) {
       const quantity = Number(session.metadata?.quantity);
       if (session.id !== data.sessionId || !session.livemode || session.mode !== "payment" ||
           session.metadata?.channel !== "teacher-preorder" || session.currency !== "usd" ||
-          session.metadata.quantity !== String(quantity) || !validCount(quantity) || session.amount_subtotal !== quantity * unit) {
+          session.metadata.quantity !== String(quantity) || !validCount(quantity) || session.amount_subtotal !== quantity * unitCents(quantity)) {
         return reply(404, { error: "Preorder not found." });
       }
       return session.payment_status === "paid" ? reply(200, { paid: true, quantity }) : reply(200, { paid: false });
@@ -1069,10 +1069,12 @@ async function teacherOrder(request, env, path) {
     if (now >= closesAt) return reply(410, { error: "This batch is closed." });
     const { name, email, quantity, requestId } = data;
     if (path === "/nextbatch/bulk-contact") {
-      if (!Number.isInteger(quantity) || quantity <= 25) return reply(400, { error: "Choose more than 25 pots." });
+      if (!Number.isInteger(quantity) || quantity <= 24) return reply(400, { error: "Choose more than 24 pots." });
       return reply(200, { email: "whoismackley@icloud.com" });
     }
-    if (!validCount(quantity)) return reply(400, { error: "Choose 1 to 25 pots." });
+    if (!validCount(quantity)) return reply(400, { error: "Choose 1 to 24 pots." });
+    const unit = unitCents(quantity);
+    if (data.unitCents !== unit) return reply(409, { error: "Refresh to see the current price." });
     if (typeof name !== "string" || !name.trim() || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) {
       return reply(400, { error: "Enter your full name." });
     }
