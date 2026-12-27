@@ -38,14 +38,14 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBe(width);
     await expect(page.locator(".masthead nav a")).toHaveCount(6);
     await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU"]);
-    await expect(page.locator(".note > blockquote")).toBeVisible();
-    await expect(page.locator(".story > p a")).toHaveCount(0);
-    await expect(page.locator(".story .voice")).toHaveCount(7);
-    await expect(page.locator(".signoff .voice")).toHaveCount(7);
-    await expect(page.locator(".signoff .voice .mackley-face")).toHaveCount(0);
-    const names = await page.locator('.byline strong, .signoff .voice[aria-hidden="false"] a').evaluateAll(
-      els => els.map(el => el.getBoundingClientRect().top));
-    expect(Math.abs(names[0] - names[1])).toBeLessThan(2);
+    await expect(page.locator(".footer nav a")).toHaveText(["Contact", "Privacy", "Terms"]);
+    for (const section of [".story .reader", "#breath"]) {
+      const reader = page.locator(section);
+      await expect(reader.locator(".voice")).toHaveCount(7);
+      await expect(reader.locator(".face:visible")).toHaveCount(1);
+      await expect(reader.locator("blockquote:visible")).toHaveCount(1);
+      await expect(reader.locator("blockquote:visible")).toHaveCSS("color", "rgb(153, 23, 71)");
+    }
     expect(new Set(await page.locator(".voice blockquote").allTextContents()).size).toBe(14);
   }
 });

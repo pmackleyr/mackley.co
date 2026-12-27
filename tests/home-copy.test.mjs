@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("the film, product, Bihar story, guide and note stay in order", () => {
+test("the film, product, Bihar story, guide and closing quotes stay in order", () => {
   const copy = [
     "MACKLEY means <strong>REVOLUTION</strong>.",
     "From <strong>WHO</strong> you are inside,",
@@ -18,8 +18,7 @@ test("the film, product, Bihar story, guide and note stay in order", () => {
     '<h2 id="how-title">How</h2>',
     'id="ritual"',
     'id="faq"',
-    "Breath is life. Hari Om Tat Sat.",
-    "<strong>Mackley</strong>"
+    'id="breath"'
   ];
   let previous = -1;
   for (const text of copy) {
@@ -70,20 +69,23 @@ test("teacher preorders highlight earnings and public contact links reach Mackle
   }
 });
 
-test("the story and signoff share fourteen unique passages", () => {
+test("the story and footer share fourteen unique passages", () => {
   const readers = [...home.matchAll(/<section id="([^"]+)" class="reader"[^>]*>([^]*?)<\/section>/g)];
   assert.deepEqual(readers.map(match => match[1]), ["story-breath", "breath"]);
   assert.match(home, /<p id="why">[^]*?<\/p>\s*<section id="story-breath"/);
-  assert.ok(readers[1].index > home.indexOf('class="byline"'));
+  assert.doesNotMatch(home, /class="byline"|class="signoff"|>Our Story</);
+  assert.match(home, /id="mackley" hidden[^]*?Breath is life. Hari Om Tat Sat./);
+  assert.equal(home.match(/class="face mackley-face"/g).length, 1);
+  assert.match(readFileSync(new URL("../styles.css", import.meta.url), "utf8"), /\.voice blockquote \{[^}]*color: var\(--berry\)/);
   for (const [, , group] of readers) {
     assert.equal(group.match(/class="voice"/g).length, 7);
     assert.equal(group.match(/class="reader-tools"/g).length, 1);
   }
-  assert.equal(new Set([...home.matchAll(/<blockquote>(“.+?”)<\/blockquote>/g)].map(m => m[1])).size, 14);
+  assert.equal(new Set([...home.matchAll(/<blockquote>\s*(?:<p class="excerpt">)?(“.+?”)/g)].map(m => m[1])).size, 14);
   assert.equal(home.match(/<figure class="voice">/g).length, 14);
   assert.doesNotMatch(home, /The breath we share|data-preview-buy|Private draft|noindex/);
   for (const voice of home.matchAll(/<figure class="voice">([^]*?)<\/figure>/g)) {
-    assert.match(voice[1], /class="face [^]*?<blockquote>[^]*?<figcaption>\s*<a href=/);
+    assert.match(voice[1], /class="face [^]*?<blockquote>[^]*?<figcaption>\s*<(?:a href=|button type=)/);
   }
 });
 
