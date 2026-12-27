@@ -1,12 +1,12 @@
 @font-face {
   font-family: "DM Sans";
-  src: url("public/fonts/dm-sans-variable.woff2") format("woff2");
+  src: url("public/fonts/dm-sans-variable.woff2?v=212692a") format("woff2");
   font-weight: 100 1000;
   font-display: swap;
 }
 @font-face {
   font-family: "Mackley Cover";
-  src: url("public/fonts/mackley-cover.woff") format("woff");
+  src: url("public/fonts/mackley-cover.woff?v=212692a") format("woff");
   font-weight: 800;
   font-display: swap;
 }
