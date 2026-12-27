@@ -9,30 +9,29 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e5e7e6" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1a1c" />
   <title>Teacher Preorders | MACKLEY</title>
-  <meta name="description" content="MACKLEY copper neti pots for yoga teachers. See your earnings at $30 wholesale and $60 suggested retail, and preorder pots from the next batch." />
+  <meta name="description" content="MACKLEY copper neti pots for yoga teachers. Earn $20–$30 per pot at $60 suggested retail. Preorder by January 10." />
   <link rel="canonical" href="https://mackley.co/nextbatch/" />
   <meta property="og:title" content="Pure Copper Neti Pot · Teacher Pricing" />
-  <meta property="og:description" content="Earn $30 per pot at the suggested retail price. Calculate your studio’s earnings and preorder from the next batch." />
+  <meta property="og:description" content="Earn $20–$30 per pot at $60 retail. Calculate your studio’s earnings and preorder from the next batch." />
   <meta property="og:image" content="https://mackley.co/public/product/neti-front.jpg" />
   <meta property="og:url" content="https://mackley.co/nextbatch/" />
   <link rel="icon" href="/public/assets/mackley-32.png?v=212692a" />
   <link rel="preload" href="/nextbatch/fonts/dm-sans-variable.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/theme.css?v=35ca48df0" />
-  <link rel="stylesheet" href="/nextbatch/styles.css?v=42e6e1795" />
-  <script defer src="/nextbatch/calculator.js?v=5f74e3abf"></script>
+  <link rel="stylesheet" href="/nextbatch/styles.css?v=c830d1a" />
+  <script defer src="/nextbatch/calculator.js?v=c830d1a"></script>
 </head>
 <body class="teachers">
   <header class="teacher-header">
     <span class="brand">MACKLEY</span>
-    <span>For yoga teachers</span>
+    <span>Teacher preorders</span>
   </header>
   <main>
     <figure class="portrait">
       <img src="/public/product/neti-front.jpg" width="1080" height="1440"
         alt="A MACKLEY copper neti pot held in the sunlight" />
       <figcaption>
-        <h1>Earn <span id="per-pot">$30</span><br />per pot.</h1>
-        <p>“You enter this world on a breath. You leave when breathing stops. The shape of your life is determined by the shape of every breath you take in between.” <span>— Mackley</span></p>
+        <h1>Earn <span id="per-pot">$20–$30</span><br />per pot.</h1>
       </figcaption>
     </figure>
 
@@ -40,47 +39,24 @@
       <h2>Pure Copper Neti Pot</h2>
       <p class="spec">Hand-pressed · 400 mL · Towel included</p>
       <div class="deadline" id="deadline">
-        <p id="closing">Preorders close <time id="cutoff" datetime="2027-01-10T20:00:00-07:00">Sunday, January 10, 2027 at 8 p.m. MT</time></p>
+        <p id="closing"><time id="cutoff" datetime="2027-01-10T20:00:00-07:00">Closes Sunday, Jan 10</time></p>
         <time role="timer" aria-label="Time left to preorder" id="clock"></time>
-        <p class="timing">Take the first week back after New Year’s to ask your students who’d like a pot. Start checkout by 8 p.m. Mountain and finish paying by 9 p.m. that night.</p>
+        <p class="timing">Ask your students the first week back. Start checkout by 8 p.m. MT and pay by 9.</p>
       </div>
-      <dl class="pricing">
-        <div>
-          <dt>Your cost</dt>
-          <dd><data id="cost" value="30">$30</data></dd>
-        </div>
-        <div>
-          <dt>Suggested retail</dt>
-          <dd><data id="retail" value="60">$60</data></dd>
-        </div>
-      </dl>
 
       <form id="interactive" method="post" action="https://api.mackley.co/nextbatch/checkout" hidden aria-label="Preorder copper neti pots">
         <div class="quantity">
-          <label for="sold">How many pots?</label>
-          <span id="count">8</span>
+          <label for="sold"><span id="count">8</span> <span id="unit">pots</span></label>
+          <output for="sold" id="earnings"><span id="label"></span> <strong id="amount"></strong></output>
         </div>
         <div class="controls">
           <button id="less" type="button" aria-label="One fewer pot">−</button>
-          <input type="range" id="sold" min="1" max="26" step="1" value="8" />
+          <input type="range" id="sold" min="1" max="25" step="1" value="8" />
           <button id="more" type="button" aria-label="One more pot">+</button>
         </div>
-        <div class="presets" role="group" aria-label="Choose a quantity">
-          <button type="button" value="1">1</button>
-          <button type="button" value="4">4</button>
-          <button type="button" value="8">8</button>
-          <button type="button" value="12">12</button>
-          <button type="button" value="25">25</button>
-          <button type="button" value="26">26+</button>
-        </div>
-
-        <div class="result" aria-live="polite" aria-atomic="true">
-          <p class="total"><span id="label"></span> <strong id="amount"></strong></p>
-          <p id="math"></p>
-        </div>
-        <p class="fine" id="note">At $60 each, before shipping, taxes and fees.</p>
-        <fieldset id="contact">
-          <legend>Your details</legend>
+        <p class="pricing" id="pricing"><strong id="cost"></strong> each · <data id="retail" value="60">$60</data> suggested retail</p>
+        <p id="discount">After 4, each extra pot cuts 50¢ off every pot.</p>
+        <fieldset id="contact" aria-label="Contact details">
           <label>Full name
             <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </label>
@@ -91,8 +67,7 @@
         <button class="buy" id="preorder" type="submit"></button>
         <p id="error" role="alert" hidden></p>
         <p class="checkout-note" id="details">
-          <span id="shipping">U.S. shipping is extra. We’ll email you the shipping quote and ship date for approval.</span>
-          <br />Pay for the pots now with Stripe. <a href="/policies/#returns">Shipping &amp; returns</a>
+          <span id="shipping">U.S. shipping extra. Quote and ship date by email.</span>
         </p>
         <button class="buy" id="large-order" type="button" hidden>Email Mackley directly</button>
         <p class="direct" hidden id="bulk-fallback"><a id="bulk-address"></a></p>
@@ -107,9 +82,10 @@
         <button id="retry" class="buy" type="button" hidden>Check payment status</button>
       </section>
       <noscript>
-        <p>At $60 retail, earn $120 on 4 pots, $240 on 8, $360 on 12 or $750 on 25, before expenses.</p>
+        <p>Wholesale is $40 each for 1–4 pots, decreasing to $30 each at 24. Suggested retail is $60.</p>
         <p>Please enable JavaScript to select a quantity and check out.</p>
       </noscript>
+
     </section>
   </main>
 </body>

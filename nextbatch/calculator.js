@@ -2,17 +2,16 @@
   "use strict";
 
   const get = (id) => document.getElementById(id);
-  const cost = Number(get("cost").value);
+  const unitCents = (n) => 4000 - Math.max(0, n - 4) * 50;
   const retail = Number(get("retail").value);
   const slider = get("sold");
   const maxCheckout = Number(slider.max) - 1;
   const bulk = get("large-order");
   const address = get("bulk-address");
-  const presets = document.querySelectorAll(".presets button");
   const form = get("interactive");
   const preorder = get("preorder");
   const query = new URLSearchParams(location.search);
-  const money = (amount) => "$" + amount.toLocaleString("en-US");
+  const money = (amount) => "$" + amount.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(amount) ? 0 : 2 });
   const pots = (n) => n + (n === 1 ? " pot" : " pots");
   let busy = false;
   let requestId = "";
@@ -59,22 +58,18 @@
       address.removeAttribute("href");
       address.textContent = "";
     }
-    get("count").textContent = custom ? "26+" : n;
-    slider.setAttribute("aria-valuetext", custom ? "More than 25 pots" : pots(n));
+    get("count").textContent = custom ? "25+" : n;
+    slider.setAttribute("aria-valuetext", custom ? "More than 24 pots" : pots(n));
     get("less").disabled = busy || n === 1;
     get("more").disabled = busy || custom;
     slider.disabled = busy;
-    for (const button of presets) {
-      button.disabled = busy;
-      button.setAttribute("aria-pressed", String(Number(button.value) === n));
-    }
-
-    get("label").textContent = custom ? "Orders over 25" : "You earn if all sell";
+    const cost = unitCents(n) / 100;
+    get("unit").textContent = n === 1 ? "pot" : "pots";
+    get("label").textContent = custom ? "" : "Earn";
     get("amount").textContent = custom ? "" : money(n * (retail - cost));
-    get("math").textContent = custom
-      ? "Let Mackley know how many pots you’d like for your studio."
-      : money(n * retail) + " in sales − " + money(n * cost) + " in cost";
-    for (const id of ["note", "contact", "details", "preorder"]) get(id).hidden = custom;
+    get("cost").textContent = custom ? "" : money(cost);
+    get("earnings").title = custom ? "" : money(n * retail) + " in sales − " + money(n * cost) + " in cost, before expenses";
+    for (const id of ["pricing", "discount", "contact", "preorder"]) get(id).hidden = custom;
     bulk.hidden = !custom;
     get("contact").disabled = custom || busy;
     preorder.disabled = custom || busy;
@@ -96,6 +91,7 @@
       redirect: "error",
       signal: AbortSignal.timeout(20000)
     });
+    if (response.status === 409) throw new Error("price-changed");
     if (response.status === 410) {
       closesAt = Date.now() + offset;
       tick();
@@ -114,7 +110,7 @@
     try {
       const result = await post("https://api.mackley.co/nextbatch/bulk-contact", { quantity });
       if (closed || Number(slider.value) <= maxCheckout) return;
-      const subject = encodeURIComponent("Copper neti pots · 26 or more");
+      const subject = encodeURIComponent("Copper neti pots · 25 or more");
       address.href = "mailto:" + result.email + "?subject=" + subject;
       address.textContent = result.email;
       get("bulk-fallback").hidden = false;
@@ -146,16 +142,16 @@
     render();
     try {
       requestId ||= crypto.randomUUID();
-      const result = await post(form.action, { name, email, quantity, requestId });
+      const result = await post(form.action, { name, email, quantity, requestId, unitCents: unitCents(quantity) });
       const url = new URL(result.url);
       if (url.origin !== "https://checkout.stripe.com" || url.username || url.password || !/\/cs_live_[A-Za-z0-9]+$/.test(url.pathname)) {
         throw new Error("Invalid checkout");
       }
       location.assign(url.href);
-    } catch {
+    } catch (error) {
       busy = false;
       render();
-      get("error").textContent = "We couldn’t open Stripe. Please try again.";
+      get("error").textContent = error.message === "price-changed" ? "Pricing has changed. Refresh to review your total." : "We couldn’t open Stripe. Please try again.";
       get("error").hidden = false;
     }
   });
@@ -180,7 +176,6 @@
     }
   }
 
-  get("per-pot").textContent = money(retail - cost);
   const sessionId = query.get("session_id");
   if (sessionId) {
     get("deadline").hidden = true;
@@ -193,9 +188,6 @@
   form.addEventListener("input", edited);
   get("less").addEventListener("click", () => { slider.stepDown(); edited(); });
   get("more").addEventListener("click", () => { slider.stepUp(); edited(); });
-  for (const button of presets) {
-    button.addEventListener("click", () => { slider.value = button.value; edited(); });
-  }
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) {
       busy = false;
