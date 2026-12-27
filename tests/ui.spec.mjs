@@ -34,7 +34,7 @@ test("three text sizes, aligned product copy and responsive navigation", async (
     expect(new Set(edges).size).toBe(1);
     expect(await page.locator("html").evaluate(el => el.scrollWidth)).toBe(width);
     await expect(page.locator(".masthead nav a")).toHaveCount(6);
-    await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU", "BREATH"]);
+    await expect(page.locator(".manifesto strong")).toHaveText(["REVOLUTION", "WHO", "YOU"]);
     await expect(page.locator(".note blockquote")).toBeVisible();
     await expect(page.locator(".story a")).toHaveCount(0);
   }
@@ -62,9 +62,11 @@ test("film controls, keyboard FAQ and the Stripe handoff work", async ({ page })
   await page.goto("/");
   await page.getByRole("button", { name: "Show the inside scene" }).click();
   await expect(page.locator(".manifesto .show")).toHaveText("From WHO you are inside,");
-  await page.getByRole("button", { name: "Show the breath scene" }).click();
-  await page.getByRole("link", { name: "Start with your BREATH." }).click();
-  await expect(page).toHaveURL(/#pot$/);
+  await page.getByRole("button", { name: "Show the outside scene" }).click();
+  await expect(page.locator(".manifesto .show")).toHaveText("to what YOU do outside.");
+  await expect(page.locator(".scene-controls button")).toHaveCount(3);
+  await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "What" }).click();
+  await expect(page).toHaveURL(/#what$/);
   await page.getByRole("link", { name: "Watch how" }).click();
   await expect(page).toHaveURL(/#how$/);
   await expect(page.locator("#how video")).toBeInViewport();

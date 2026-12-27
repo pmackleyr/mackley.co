@@ -4,12 +4,11 @@ import { readFileSync } from "node:fs";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
-test("the film, breath link, product, Bihar story, guide and note stay in order", () => {
+test("the film, product, Bihar story, guide and note stay in order", () => {
   const copy = [
     "MACKLEY means <strong>REVOLUTION</strong>.",
     "From <strong>WHO</strong> you are inside,",
     "to what <strong>YOU</strong> do outside.",
-    '<a class="hook" href="#pot">Start with your <em><strong>BREATH</strong>.',
     '<h2 class="what-title">What</h2>',
     '<h1 id="product-title">Pure Copper <em>Neti Pot</em></h1>',
     "Where, When, Why",
@@ -28,7 +27,8 @@ test("the film, breath link, product, Bihar story, guide and note stay in order"
     assert.ok(position > previous, `Missing or out-of-order copy: ${text}`);
     previous = position;
   }
-  assert.doesNotMatch(home, /<h[1-6][^>]*>Who<|<dialog/i);
+  assert.equal(home.match(/aria-label="Show the [a-z]+ scene"/g).length, 3);
+  assert.doesNotMatch(home, /class="hook"|Start with your |<h[1-6][^>]*>Who<|<dialog/i);
   for (const link of home.matchAll(/href="#([^"]+)"/g)) {
     assert.equal(home.split(`id="${link[1]}"`).length, 2, `Missing or duplicate #${link[1]}`);
   }

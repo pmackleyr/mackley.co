@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const css = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
+const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
+const theme = read("theme.css");
+const css = theme + read("styles.css");
 
 test("film and poster share grayscale without desaturating the product", () => {
   assert.match(css, /\.film\s*\{[^}]*filter:\s*grayscale\(1\)/);

@@ -1,0 +1,51 @@
+:root {
+  /* Three sizes shared by every page, including the film. */
+  --type-text: clamp(.875rem, .82rem + .26vw, 1.125rem);
+  --type-lead: clamp(1.1875rem, 1.105rem + .44vw, 1.5625rem);
+  --type-display: clamp(1.625rem, min(8.4vw, 1.45rem + 2.5vw), 4.625rem);
+  --sans: "DM Sans", -apple-system, system-ui, "Segoe UI", sans-serif;
+  --cover: "Mackley Cover", var(--sans);
+  color-scheme: light dark;
+  --silver: #e5e7e6;
+  --ink: #000000;
+  --quiet: #43474d;
+  --line: rgb(67 71 77 / 16%);
+  --berry: #991747;
+  --on-berry: #ffffff;
+  --glass: rgb(229 231 230 / 88%);
+  --page:
+    radial-gradient(at 12% 2%, #fbfaf5, transparent 62%),
+    linear-gradient(135deg, #f1f0ea, #e2e4e2 72%, #e9e9e6) fixed;
+  --story: rgb(229 231 230 / 55%);
+  --note: rgb(255 255 255 / 28%);
+  --button-shadow: inset 0 1px 1px #ffe7ef77, inset 0 -1px 1px #310a1c45, 0 4px 12px #56223920;
+  background: var(--silver);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --silver: #1b1a1c;
+    --ink: #f6f3ee;
+    --quiet: #c6c1bf;
+    --line: rgb(245 235 232 / 18%);
+    --berry: #f590b5;
+    --on-berry: #24151c;
+    --glass: rgb(27 26 28 / 94%);
+    --page:
+      radial-gradient(ellipse at 20% 12%, #302b29, transparent 60%),
+      linear-gradient(135deg, #242224, #181819 78%) fixed;
+    --story: rgb(10 9 10 / 24%);
+    --note: rgb(255 243 238 / 4%);
+    --button-shadow: inset 0 1px 1px #ffdee88c, inset 0 -1px 1px #62253952, 0 4px 14px #0003;
+  }
+}
+
+body {
+  font: 400 var(--type-text)/1.55 var(--sans);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--berry); color: var(--on-berry); }

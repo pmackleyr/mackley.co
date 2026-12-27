@@ -6,7 +6,9 @@
   <meta name="description" content="A hand-shaped, 400 mL pure copper neti pot. Microfiber towel included. $60." />
   <meta name="store-currency" content="USD" />
   <meta name="store-value" content="60" />
-  <meta name="theme-color" content="#e5e7e6" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e5e7e6" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1a1c" />
   <meta name="google-site-verification" content="PP3TPX6bMcaqnBTeW3YLw2NxuSre6aO7pVJZUd8HOOs" />
   <title>Pure Copper Neti Pot | MACKLEY</title>
   <link rel="canonical" href="https://mackley.co/" />
@@ -21,6 +23,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="public/assets/mackley-180.png?v=212692a" />
   <link rel="preload" href="public/fonts/dm-sans-variable.woff2?v=212692a" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="public/fonts/mackley-cover.woff?v=212692a" as="font" type="font/woff" crossorigin />
+  <link rel="stylesheet" href="/theme.css" />
   <link rel="stylesheet" href="/styles.css?v=5892a6416" />
   <script defer src="/domain-redirect.js"></script>
   <script defer src="/cinema.js?v=97205e3b3"></script>
@@ -54,14 +57,12 @@
           <span class="show">MACKLEY means <strong>REVOLUTION</strong>.</span>
           <span>From <strong>WHO</strong> you are inside,</span>
           <span>to what <strong>YOU</strong> do outside.</span>
-          <span><a class="hook" href="#pot">Start with your <em><strong>BREATH</strong>.<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-8-8 8 8 8-8"/></svg></em></a></span>
         </p>
       </div>
       <div class="scene-controls" hidden>
         <button type="button" aria-label="Show the opening scene" aria-pressed="true"></button>
         <button type="button" aria-label="Show the inside scene" aria-pressed="false"></button>
         <button type="button" aria-label="Show the outside scene" aria-pressed="false"></button>
-        <button type="button" aria-label="Show the breath scene" aria-pressed="false"></button>
       </div>
       <button class="motion" type="button" aria-label="Pause film" hidden>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
