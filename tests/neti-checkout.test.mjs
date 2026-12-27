@@ -48,3 +48,22 @@ test("retail checkout events still require a valid Stripe signature", async () =
   }), { STRIPE_WEBHOOK_SECRET: webhookSecret });
   assert.equal(response.status, 400);
 });
+
+test("a replacement retail link still bypasses provider review after signature verification", async () => {
+  const body = JSON.stringify({
+    type: "checkout.session.completed",
+    data: { object: {
+      id: "cs_retail_replacement",
+      payment_link: "plink_retail_replacement",
+      mode: "payment",
+      metadata: { storefront: "neti-pot", product_sku: "NETI-ORIGINAL" }
+    } }
+  });
+  const response = await worker.fetch(new Request("https://api.mackley.co/stripe/webhook", {
+    method: "POST",
+    headers: { "Stripe-Signature": await signature(body) },
+    body
+  }), { STRIPE_WEBHOOK_SECRET: webhookSecret });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { received: true });
+});

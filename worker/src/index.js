@@ -1054,7 +1054,12 @@ export default {
       const event = JSON.parse(rawBody);
       if (event.type === "checkout.session.completed") {
         // Retail orders are captured and confirmed by the hosted Stripe checkout.
-        if (["plink_1SmO1mH2VzsYlSl5M6JLGgeo", "plink_1UaTOnH2VzsYlSl5ySwWRGBS"].includes(event.data?.object?.payment_link)) {
+        const checkout = event.data?.object;
+        const retailLink = checkout?.payment_link && checkout.mode === "payment"
+          && checkout.metadata?.storefront === "neti-pot"
+          && checkout.metadata.product_sku === INCLUDED_NETI_SKU
+          && !checkout.metadata.provider_request_id;
+        if (retailLink || ["plink_1SmO1mH2VzsYlSl5M6JLGgeo", "plink_1UaTOnH2VzsYlSl5ySwWRGBS"].includes(checkout?.payment_link)) {
           return jsonResponse(200, { received: true });
         }
         const sessionId = sanitizeTrackingValue(event.data?.object?.id || "");
