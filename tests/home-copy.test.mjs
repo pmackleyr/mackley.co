@@ -64,3 +64,14 @@ test("teacher pricing quotes the storefront and public contact links reach Mackl
     assert.doesNotMatch(page, /contact@mackley\.co/);
   }
 });
+
+test("storefront pages load the shared theme and keep the copper photo off its white canvas", () => {
+  const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  for (const page of [home, ...["404.html", "policies/index.html", "nextbatch/index.html"].map(read)]) {
+    assert.match(page, /href="\/theme\.css\?v=[a-f0-9]+"/);
+    assert.match(page, /name="color-scheme" content="light dark"/);
+  }
+  assert.match(read("theme.css"), /@media screen and \(prefers-color-scheme: dark\)/);
+  assert.match(read("styles.css"), /\.copper img, \.copper::after\s*\{\s*clip-path: polygon\(/);
+  assert.doesNotMatch(read("nextbatch/calculator.js"), /@icloud\.com|@mackley\.co/);
+});

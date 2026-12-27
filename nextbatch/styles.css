@@ -212,6 +212,10 @@ dd, #count, .controls button, .total { font-size: var(--type-lead); }
 .checkout-note a { text-decoration: underline; text-underline-offset: 3px; }
 #confirmation { margin-top: 28px; }
 #status-body { margin-top: 10px; }
+@media (pointer: coarse) {
+  /* Use the middle size so focusing an input does not zoom the page on iOS. */
+  #contact input { font-size: var(--type-lead); }
+}
 @media (max-width: 450px) {
   #contact { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
