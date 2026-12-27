@@ -1109,8 +1109,10 @@ async function teacherOrder(request, env, path) {
       return unavailable();
     }
     const session = await result.json();
-    if (session.livemode !== true || !session.id?.startsWith("cs_live_") ||
-        !session.url?.startsWith("https://checkout.stripe.com/c/pay/" + session.id)) return unavailable();
+    const target = new URL(session.url);
+    if (session.livemode !== true || !/^cs_live_[A-Za-z0-9]+$/.test(session.id) ||
+        target.origin !== "https://checkout.stripe.com" || target.username || target.password ||
+        !target.pathname.endsWith("/" + session.id)) return unavailable();
     return reply(200, { url: session.url });
   } catch {
     return unavailable();
