@@ -1,30 +1,35 @@
 (() => {
   const readers = [...document.querySelectorAll(".reader")];
   if (!readers.length) return;
-  const slides = [...document.querySelectorAll(".reader .voice")];
+  // The two static sections also work without JavaScript. Together they form one catalog.
+  const catalog = [...document.querySelectorAll(".reader .voice")];
+  if (!catalog.length) return;
 
-  // Shuffle once, then deal the actual elements so a passage can appear only once.
-  for (let i = slides.length - 1; i > 0; i--) {
+  // Give every reader the whole shuffled sequence, with evenly spaced starting points.
+  for (let i = catalog.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [slides[i], slides[j]] = [slides[j], slides[i]];
+    [catalog[i], catalog[j]] = [catalog[j], catalog[i]];
   }
-  const groups = readers.map(() => []);
-  slides.forEach((slide, i) => groups[i % groups.length].push(slide));
 
-  readers.forEach((reader, i) => {
-    reader.querySelector(".pages").replaceChildren(...groups[i]);
-    start(reader);
+  const players = readers.map((reader, i) => {
+    const pages = reader.querySelector(".pages");
+    pages.replaceChildren(...catalog.map(slide => slide.cloneNode(true)));
+    const note = pages.querySelector("#mackley");
+    if (i && note) {
+      note.id = reader.id + "-mackley";
+      pages.querySelector("[aria-controls='mackley']").setAttribute("aria-controls", note.id);
+    }
+    return start(reader, Math.floor(i * catalog.length / readers.length), note);
   });
 
-  function start(reader) {
+  function start(reader, index, note) {
     const pages = reader.querySelector(".pages");
     const slides = Array.from(pages.children);
     const controls = reader.querySelector(".reader-tools");
     const play = reader.querySelector(".rotation");
     const status = reader.querySelector(".announcement");
-    const noteButton = reader.querySelector("[aria-controls='mackley']");
+    const noteButton = pages.querySelector("button[aria-controls]");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let index = 0;
     let paused = reduce.matches;
     let visible = false;
     let timer;
@@ -53,7 +58,7 @@
       if (!noteButton) return;
       noteButton.setAttribute("aria-expanded", String(open));
       noteButton.title = open ? "Show short quote" : "Read Mackley’s full note";
-      reader.querySelector("#mackley").hidden = !open;
+      note.hidden = !open;
       reader.querySelector(".excerpt").hidden = open;
     }
 
@@ -67,6 +72,9 @@
       if (manual) paused = true;
       showNote(false);
       index = (index + step + slides.length) % slides.length;
+      // If the other carousel is on this profile, move it one step without skipping ours.
+      const other = players.find(player => player.reader !== reader && player.current() === index);
+      if (other && slides.length > 1) other.advance(step);
       paint(manual);
       if (reduce.matches || !slides[index].animate) return;
       const direction = Math.sign(step);
@@ -125,5 +133,6 @@
       visible = entry.isIntersecting;
       schedule();
     }, { threshold: 0.25 }).observe(pages);
+    return { reader, current: () => index, advance: turn };
   }
 })();

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>MACKLEY</title>
+  <rect width="1000" height="1000" fill="#fff"/>
+  <!-- Capital M from the site's Mackley Cover font. -->
+  <path fill="#991747" transform="translate(134 900)" d="M 14 -800 C 166 -800 286 -720 366 -568 C 446 -720 566 -800 718 -800 L 718 0 L 526 0 L 526 -456 C 462 -392 414 -256 398 -96 L 334 -96 C 318 -256 270 -392 206 -456 L 206 0 L 14 0 Z"/>
+</svg>
