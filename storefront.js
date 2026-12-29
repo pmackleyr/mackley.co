@@ -5,8 +5,8 @@
   let trackingLoaded = false;
   const preferenceKey = "mackley_optional_analytics";
 
-  function storedPreference() {
-    try { return localStorage.getItem(preferenceKey) === "allowed"; } catch (_) { return false; }
+  function preference() {
+    try { return localStorage.getItem(preferenceKey); } catch (_) { return "denied"; }
   }
 
   function privacySignal() {
@@ -24,7 +24,7 @@
   }
 
   async function enableTracking() {
-    if (trackingLoaded || privacySignal() || !storedPreference()) return;
+    if (trackingLoaded || privacySignal() || preference() !== "allowed") return;
     if (!["mackley.co", "www.mackley.co"].includes(location.hostname)) return;
     trackingLoaded = true;
     loadScript("/visit-v1.js").catch(() => {});
@@ -41,11 +41,11 @@
   if (privacyForm) {
     const input = privacyForm.elements.analytics;
     const status = privacyForm.querySelector("[data-privacy-status]");
-    input.checked = storedPreference() && !privacySignal();
+    input.checked = preference() === "allowed" && !privacySignal();
     input.disabled = privacySignal();
     status.textContent = privacySignal()
-      ? "Your browser privacy signal keeps optional analytics off."
-      : input.checked ? "Optional analytics is on in this browser." : "Optional analytics is off in this browser.";
+      ? "Your browser privacy signal turns off all measurement."
+      : input.checked ? "Optional analytics is on in this browser." : "Optional analytics is off.";
     privacyForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const allowed = input.checked && !privacySignal();
@@ -63,7 +63,7 @@
             }
           }
         }
-        status.textContent = allowed ? "Saved. Optional analytics is on." : "Saved. Optional analytics is off.";
+        status.textContent = allowed ? "Saved. Optional analytics is on." : "Saved. All measurement is off.";
         if (!allowed && trackingLoaded) location.reload();
         if (allowed) enableTracking();
       } catch (_) {
@@ -71,7 +71,27 @@
       }
     });
   }
-  enableTracking();
+  // A page load follows exactly one path. No tracking identifiers for the default count.
+  function measurePage() {
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", measurePage, { once: true });
+      return;
+    }
+    if (window.mackleyPageCounted || privacySignal() || privacyForm ||
+        !["mackley.co", "www.mackley.co"].includes(location.hostname) ||
+        /(^|[?&])edit(ing)?=1(&|$)/.test(location.search)) return;
+    const choice = preference();
+    if (choice === "denied") return;
+    window.mackleyPageCounted = true;
+    if (choice === "allowed") return enableTracking();
+    if (window.fetch) {
+      fetch("https://parkermackley.com/api/traffic", {
+        method: "POST", body: JSON.stringify("pageview"), keepalive: true,
+        credentials: "omit", referrerPolicy: "no-referrer", redirect: "error"
+      }).catch(() => {});
+    }
+  }
+  measurePage();
 
   // Identical, native-swipe product carousel on home and product pages.
   document.querySelectorAll(".mk-gallery").forEach((gallery) => {
