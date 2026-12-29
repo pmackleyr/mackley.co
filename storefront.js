@@ -27,6 +27,7 @@
     if (trackingLoaded || privacySignal() || !storedPreference()) return;
     if (!["mackley.co", "www.mackley.co"].includes(location.hostname)) return;
     trackingLoaded = true;
+    loadScript("/visit-v1.js").catch(() => {});
     try {
       await loadScript("/google-tag.js");
       await loadScript("https://www.googletagmanager.com/gtag/js?id=AW-18048135651");
